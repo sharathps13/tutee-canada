@@ -468,12 +468,12 @@
   /* ------------------------------------------------------------------ *
    * 10. AI counsellor panel.
    * ------------------------------------------------------------------ */
-  var CHAT_WELCOME = "Hi! 👋 I'm your **Tutee Connect AI Counsellor**. \n\nI can answer questions about Canada study permits, top Canadian universities, and our 99% success rate programs. How can I help you today?";
+  var CHAT_WELCOME = "Hi! 👋 I'm your **Tutee Connect AI Counsellor**. \n\nI can answer questions about Canada study permits, top Canadian universities and our services. How can I help you today?";
 
   function cannedReply(text) {
     var q = text.toLowerCase();
     if (/visa|permit|study permit|interview|refus|pal|attestation/.test(q))
-      return 'The Canada study permit is what lets you study at a designated learning institution. The great news is Tutee Connect boasts a **99% Canada Study Permit Success Rate**! We handle your Letter of Acceptance, your Provincial Attestation Letter where one is needed, proof of funds and biometrics so nothing is missing.';
+      return 'The Canada study permit is what lets you study at a designated learning institution. We handle your Letter of Acceptance, your Provincial Attestation Letter where one is needed, proof of funds and biometrics so nothing is missing.';
     if (/scholarship|fund|financial|aid|bursar/.test(q))
       return 'Many top Canadian universities offer generous entrance scholarships and international awards. We analyze your academic profile and help you apply to institutions where you have the highest chance of securing funding.';
     if (/cost|fee|tuition|money|expense/.test(q))

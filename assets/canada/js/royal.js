@@ -135,10 +135,10 @@
   var STOPS = [
     ['top', .45, .26, .62], ['manifesto', .92, .3, .38], ['destinations', .49, .86, .42], ['universities', .955, .34, .36],
     ['programmes', .045, .84, .32], ['admissions', .955, .2, .3], ['journey', .3, .5, .3], ['finance', .95, .24, .3], ['scholarships', .045, .9, .26],
-    ['permit', .955, .7, .25], ['careers', .045, .2, .24], ['life', .52, .9, .3], ['faq', .04, .86, .22], ['testimonials', .95, .28, .18], ['contact', .5, .17, .4], ['site-footer', .9, .42, .24]
+    ['permit', .955, .7, .25], ['careers', .045, .2, .24], ['life', .52, .9, .3], ['faq', .04, .86, .22], ['promises', .95, .28, .18], ['contact', .5, .17, .4], ['site-footer', .9, .42, .24]
   ];
   // phones: the leaf keeps to the right edge (half off-screen), hopping between the top and the middle, so it never sits on the text
-  var STOPS_M = { top: [.74, .15, 1], manifesto: [.9, .16, .5], destinations: [.92, .18, .46], universities: [.9, .16, .46], programmes: [.92, .18, .44], admissions: [.9, .16, .44], journey: [.92, .18, .44], finance: [.9, .16, .44], scholarships: [.92, .18, .42], permit: [.9, .16, .42], careers: [.92, .18, .42], life: [.9, .16, .42], faq: [.92, .18, .4], testimonials: [.9, .16, .4], contact: [.9, .14, .5], 'site-footer': [.9, .18, .44] };
+  var STOPS_M = { top: [.74, .15, 1], manifesto: [.9, .16, .5], destinations: [.92, .18, .46], universities: [.9, .16, .46], programmes: [.92, .18, .44], admissions: [.9, .16, .44], journey: [.92, .18, .44], finance: [.9, .16, .44], scholarships: [.92, .18, .42], permit: [.9, .16, .42], careers: [.92, .18, .42], life: [.9, .16, .42], faq: [.92, .18, .4], promises: [.9, .16, .4], contact: [.9, .14, .5], 'site-footer': [.9, .18, .44] };
   function leafWaypoints() {
     var mob = innerWidth < 760;
     return STOPS.map(function (w) {
@@ -225,7 +225,7 @@
      * hero (home) to the footer (arrival). A plane flies down it with the page,
      * leaving a contrail; each section is a waypoint you can jump to. */
     if (!document.querySelector('[data-hero]')) return;   // the route belongs to the home page
-    var RAIL = [['top', 'Departure'], ['destinations', 'Destinations'], ['universities', 'Universities'], ['programmes', 'Programmes'], ['admissions', 'Admissions'], ['journey', 'Journey'], ['finance', 'Finance'], ['scholarships', 'Scholarships'], ['permit', 'Permits'], ['careers', 'Careers'], ['family', 'Family'], ['life', 'Life in Canada'], ['faq', 'FAQ'], ['testimonials', 'Testimonials'], ['contact', 'Counselling'], ['site-footer', 'Arrival']];
+    var RAIL = [['top', 'Departure'], ['destinations', 'Destinations'], ['universities', 'Universities'], ['programmes', 'Programmes'], ['admissions', 'Admissions'], ['journey', 'Journey'], ['finance', 'Finance'], ['scholarships', 'Scholarships'], ['permit', 'Permits'], ['careers', 'Careers'], ['family', 'Family'], ['life', 'Life in Canada'], ['faq', 'FAQ'], ['promises', 'Promises'], ['contact', 'Counselling'], ['site-footer', 'Arrival']];
     var N = RAIL.length;
     var nav = document.createElement('nav'); nav.className = 'fl'; nav.setAttribute('aria-label', 'Page sections');
     nav.innerHTML =
