@@ -665,7 +665,7 @@
 </div>
 <a class="wa" href="https://wa.me/917358364959" target="_blank" rel="noopener" aria-label="Chat with Tutee Connect on WhatsApp"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.8-1.2s.2-1.1.1-1.2-.1-.2-.3-.3z"/></svg></a>
 
-<script>/* instant first view (royal.css v129): show the hero copy as soon as the page is parsed instead of waiting for every script */(function(){var b=document.body;b.classList.add("loaded");[].forEach.call(document.querySelectorAll("[data-hero-title] .ln"),function(l){l.classList.add("in")});var h=document.querySelector("[data-hero]");if(h)h.classList.add("revealed");var L=document.querySelector("[data-loader]");if(L){L.classList.add("gone");setTimeout(function(){L.hidden=true},500)}})();</script>
+<script src="./assets/canada/js/inline.js?v=136" defer></script>
 <script src="./assets/js/universities-data.js" defer></script>
 <script src="./assets/canada/js/leaf.js?v=135" defer></script>
 <script src="./assets/canada/js/royal.js?v=135" defer></script>
@@ -681,27 +681,6 @@
 <script src="./assets/canada/js/journeycard.js?v=135" defer></script>
 <script src="./assets/canada/js/news.js?v=135" defer></script>
 
-<script>(function(){var w=document.querySelector('.wf2');if(!w)return;if(!('IntersectionObserver'in window)){w.classList.add('in');return}new IntersectionObserver(function(e,o){if(e[0].isIntersecting){w.classList.add('in');o.disconnect()}},{threshold:.3}).observe(w)})();</script>
-<script>(function(){var r=document.querySelector('[data-cpc]');if(!r)return;var c=document.createElement('div');c.className='sw-cue dark';c.setAttribute('aria-hidden','true');
-c.innerHTML='<span class="sw-ar"><svg viewBox="0 0 24 24"><path d="M5 12h14M14 7l5 5-5 5"/></svg></span><span class="sw-t">Swipe for all 5 cities</span><span class="sw-bar"><i></i></span>';r.insertAdjacentElement('afterend',c);
-function u(){var m=r.scrollWidth-r.clientWidth;c.hidden=m<6;if(c.hidden)return;c.style.setProperty('--w',Math.max(.12,r.clientWidth/r.scrollWidth).toFixed(3));c.style.setProperty('--p',(r.scrollLeft/m).toFixed(3));c.classList.toggle('end',r.scrollLeft>m-6)}
-r.addEventListener('scroll',function(){if(r.scrollLeft>6)c.classList.add('used');u()},{passive:true});addEventListener('resize',u);requestAnimationFrame(u);})();</script>
-<script>/* v134: while typing on a phone, the Ask Tutee bar is pinned right on top of the keyboard */
-(function(){var i=document.querySelector("[data-ask-input]");if(!i)return;var f=i.closest("form"),vv=window.visualViewport,h=document.documentElement,ph=null,raf=0;
-if(!vv||!matchMedia("(max-width:760px)").matches&&!("ontouchend" in window))return;
-function place(){raf=0;if(!f.classList.contains("kb-pin"))return;var top=vv.offsetTop+vv.height-f.offsetHeight-8;var T=Math.max(vv.offsetTop+8,top),L=vv.offsetLeft+10;f.style.width=(vv.width-20)+"px";f.style.top=T+"px";f.style.left=L+"px";var r=f.getBoundingClientRect();if(Math.abs(r.top-T)>1||Math.abs(r.left-L)>1){f.style.top=(2*T-r.top)+"px";f.style.left=(2*L-r.left)+"px";}}
-function q(){if(!raf)raf=requestAnimationFrame(place);}
-function pin(){if(f.classList.contains("kb-pin"))return;ph=document.createElement("div");ph.style.height=f.offsetHeight+"px";f.parentNode.insertBefore(ph,f);var had=document.activeElement===i;document.body.appendChild(f);if(had){try{i.focus({preventScroll:true});}catch(x){}}f.classList.add("kb-pin");h.classList.add("kb-open");place();}
-function unpin(){f.classList.remove("kb-pin");h.classList.remove("kb-open");f.style.top=f.style.left=f.style.width="";if(ph){ph.parentNode.insertBefore(f,ph);ph.remove();ph=null;}}
-i.addEventListener("touchend",function(e){if(document.activeElement===i)return;e.preventDefault();pin();try{i.focus({preventScroll:true});}catch(x){i.focus();}},{passive:false});
-i.addEventListener("focus",pin);
-i.addEventListener("blur",function(){setTimeout(function(){if(document.activeElement!==i)unpin();},50);});
-f.addEventListener("submit",function(){setTimeout(q,60);});
-vv.addEventListener("resize",q);vv.addEventListener("scroll",q);addEventListener("scroll",q,{passive:true});})();</script>
 <div class="cpill" data-cpill aria-hidden="true"><span>Your Canada plan</span><a href="#contact" tabindex="-1">Get free counselling <i aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i></a></div>
-<script>/* v135: floating "Your Canada plan" pill (desktop) — appears after the hero, hides at the form */
-(function(){var p=document.querySelector("[data-cpill]");if(!p)return;var a=p.querySelector("a"),c=document.getElementById("contact"),q=0;
-function u(){q=0;var r=c?c.getBoundingClientRect():null,on=scrollY>innerHeight*.7&&!(r&&r.top<innerHeight*.85&&r.bottom>80);p.classList.toggle("on",on);p.setAttribute("aria-hidden",on?"false":"true");a.tabIndex=on?0:-1;}
-addEventListener("scroll",function(){if(!q)q=requestAnimationFrame(u);},{passive:true});addEventListener("resize",u);u();})();</script>
 </body>
 </html>
