@@ -449,21 +449,24 @@ export async function handle(rawBody, headers = {}) {
   return { status: 200, payload: { success: true, message: OK_MESSAGE } };
 }
 
-/** What the GET probe reports: whether config is present, never what it is. */
+/** What the public GET probe reports: only that the endpoint is alive. The
+ * recipient, sender and which providers are configured are not published —
+ * check the function log or the Netlify environment settings for those. */
 export function health() {
-  return {
-    success: true,
-    endpoint: 'enquiry',
-    recipient: MAIL_TO,
-    provider: 'resend',
-    runtime: 'netlify-functions',
-    resend_configured: Boolean((process.env.RESEND_API_KEY || '').trim()),
-    sheet_configured: Boolean((process.env.APPS_SCRIPT_URL || '').trim() && (process.env.APPS_SCRIPT_TOKEN || '').trim()),
-    supabase_configured: Boolean((process.env.SUPABASE_URL || '').trim()
-      && (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim()),
-    from: (process.env.MAIL_FROM || DEFAULT_FROM).trim(),
-    country: resolveCountry('') || '(inferred per request)',
-  };
+  return { success: true, endpoint: 'enquiry' };
+}
+
+/** A browser on another site cannot forge Origin, so a foreign Origin is refused.
+ * Requests without one (some privacy tools strip it) are still accepted, and the
+ * per-IP rate limit in `config` applies to every request. */
+export function foreignOrigin(req) {
+  const origin = req.headers.get('origin');
+  if (!origin) return false;
+  let host;
+  try { host = new URL(origin).host.toLowerCase(); } catch { return true; }
+  const own = [req.headers.get('x-forwarded-host'), req.headers.get('host')];
+  try { own.push(new URL(req.url).host); } catch { /* ignore */ }
+  return !own.filter(Boolean).some((h) => h.toLowerCase() === host);
 }
 
 function json(status, payload) {
@@ -482,6 +485,10 @@ export default async function (req) {
 
   if (req.method !== 'POST') {
     return json(405, { success: false, message: 'Method not allowed.' });
+  }
+
+  if (foreignOrigin(req)) {
+    return json(403, { success: false, message: 'Please use the form on our website.' });
   }
 
   const declared = Number(req.headers.get('content-length') || 0);
@@ -518,4 +525,9 @@ export default async function (req) {
   }
 }
 
-export const config = { path: '/api/enquiry' };
+// Netlify code-based rate limiting: at most 5 submissions a minute per visitor IP,
+// so a script cannot flood the leads sheet or exhaust the Apps Script email quota.
+export const config = {
+  path: '/api/enquiry',
+  rateLimit: { windowLimit: 5, windowSize: 60, aggregateBy: ['ip', 'domain'] },
+};

@@ -129,6 +129,13 @@ assets/canada/fonts/*.woff2      Fraunces 400/400i/600, Inter 400/500/600
   `country_code`+`phone_number` → `phone`, `destination`, `from_name`, `botcheck`). The
   path finder and the explorer's "Enquire" buttons write their summary into `destination`.
   A university picked on `universities.html` (localStorage `selectedUniversity`) pre-fills it too.
+- **Function abuse controls** (Nov 2026): `/api/enquiry` and `/api/ask` declare Netlify
+  `rateLimit` in their `config` (5 and 8 requests a minute per IP) and refuse requests whose
+  `Origin` is another site; `/api/ask` also requires an `Origin`. `/api/ask` takes only
+  `{ question }` and reads the FAQ (`[data-faq] .qa` blocks) from the site's own published
+  home page on the server, so callers can't supply their own grounding text — keep that
+  markup shape, or the AI answers switch off and the chat falls back to built-in answers.
+  The public `GET /api/enquiry` probe no longer lists recipient, sender or configured providers.
 - **Photos**: only the four licensed photos already in `assets/img/photos` are used. Vancouver,
   Calgary, Ottawa and Halifax use labelled vector illustrations; replace them with CC0/CC-BY
   photos when available (edit `LIFE` in `north.js`, and update CREDITS.md + footer credit).
