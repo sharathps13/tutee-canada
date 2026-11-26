@@ -1115,7 +1115,8 @@
     var m = 8, intakeBtns = $$('[data-adm-intake] button'), yearSel = $('[data-adm-year]'), note = $('[data-adm-note]');
     function draw() {
       var y = +yearSel.value, now = new Date(), nowIdx = now.getFullYear() * 12 + now.getMonth(), start = y * 12 + m, prev = -1, fast = false;
-      // every intake still ahead is open: steps whose suggested month has passed are scheduled from this month instead (fast-track)
+      // steps whose suggested month has passed are scheduled from this month instead; the note then flags the tight timeline
+      // (no claim that the intake is open or can be fast-tracked: deadlines belong to each programme, permits to IRCC)
       var rows = STEPS.map(function (st, i) {
         var idx = start + st[0]; if (idx < nowIdx) { idx = nowIdx; fast = true; } if (idx < prev) idx = prev; prev = idx;
         var lock = i >= 4;
@@ -1123,7 +1124,7 @@
       });
       tl.innerHTML = rows.join('') + '<li class="unl"><a href="#contact" data-adm-unlock><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Unlock my full intake plan — free</a></li>';
       var name = MS[m] === 'Sep' ? 'September' : MS[m] === 'Jan' ? 'January' : 'May';
-      note.innerHTML = fast ? '<b>' + name + ' ' + y + ' is still open.</b> We can start your application this month and fast-track every step &mdash; contact us today to secure your seat.' : '<b>Great timing for ' + name + ' ' + y + '.</b> Start early for the widest choice of programmes and scholarships.';
+      note.innerHTML = fast ? '<b>' + name + ' ' + y + ' is a tight timeline.</b> Some suggested steps are already due, so check each programme&rsquo;s application deadline and IRCC processing times before you plan around it &mdash; a counsellor can help you compare it with the next intake.' : '<b>Great timing for ' + name + ' ' + y + '.</b> Start early for the widest choice of programmes and scholarships.';
       note.classList.remove('warn'); note.classList.add('go');
     }
     tl.addEventListener('click', function (e) {
