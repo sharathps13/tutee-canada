@@ -7,10 +7,11 @@
  * identical, with one addition: the lead is also written to Supabase, which is
  * now the system of record.
  *
- * Deployed at /.netlify/functions/enquiry and exposed as POST /api/enquiry by
- * the redirect in netlify.toml. Shared byte-for-byte by every country site;
- * the canonical copy lives in _tooling/serverless/ and is pushed out by
- * _tooling/install_netlify.py — edit it there, never in a country folder.
+ * Served at POST /api/enquiry through `config.path` at the bottom of this file
+ * (which also carries the Netlify rate limit); netlify.toml has no redirect for it.
+ * This repository's copy is the source of truth: it has the rate limit and Origin
+ * check that the old _tooling copy lacks, so never let _tooling/install_netlify.py
+ * overwrite it (_tooling is retired for this site).
  *
  *   * No key of any kind is present in the frontend. RESEND_API_KEY and
  *     SUPABASE_SERVICE_ROLE_KEY live only in the Netlify environment, are never
@@ -47,7 +48,7 @@ const RESEND_ENDPOINT = 'https://api.resend.com/emails';
 const DEFAULT_FROM = 'Tutee Connect Website <enquiries@tuteeconnect.com>';
 
 const MAX_BODY_BYTES = 16 * 1024;
-const SEND_TIMEOUT_MS = 20000;
+const SEND_TIMEOUT_MS = 8000;   // stay inside Netlify's 10 s limit for synchronous functions
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 

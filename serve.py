@@ -87,7 +87,7 @@ if __name__ == '__main__':
     print('Tutee Connect Canada — serving %s' % ROOT)
     print('')
     print('  Home page:    %s' % url)
-    print('  Universities: %suniversities.html' % url)
+    print('  Universities: %sexplore-universities.html' % url)
     print('')
     if PORT != (int(sys.argv[1]) if len(sys.argv) > 1 else 8000):
         print('  (port %d was busy, used %d instead)' % (
