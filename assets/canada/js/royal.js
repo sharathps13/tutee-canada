@@ -18,6 +18,8 @@
   var UNIS = window.CA_UNIVERSITIES || [];
   var provOf = function (u) { var p = u.location.split(','); return p[p.length - 1].trim(); };
   var cityOf = function (u) { return u.location.split(',')[0].trim(); };
+  function prefill(sel, v) { var f = document.querySelector(sel); if (!f || !v) return; if (f.tagName === 'SELECT') { var o = [].filter.call(f.options, function (x) { return x.value && (x.value === v || x.text === v); })[0]; if (!o) return; f.value = o.value; } else f.value = v; f.dispatchEvent(new Event('change', { bubbles: true })); }
+  window.TCPrefill = prefill;
   function goTo(id, focusSel) {
     var el = document.getElementById(id); if (!el) return;
     el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
@@ -467,7 +469,7 @@
     dossier.setAttribute('data-initial', c.name.charAt(0));
     dossier.innerHTML = '<div class="pane"><p class="dz-k">' + esc(c.prov) + '</p><h3>' + esc(c.name) + '</h3></div>' +
       '<div class="tabs" role="tablist" aria-label="' + esc(c.name) + ' details">' + [['overview', 'Atmosphere'], ['unis', 'Universities'], ['living', 'Living'], ['seasons', 'Seasons']].map(function (t) { return '<button type="button" role="tab" aria-selected="' + (t[0] === cityTab) + '" data-tab="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>' +
-      '<div data-dz-pane></div><div class="dz-foot"><button type="button" class="btn ice sm" data-city-go="' + esc(c.match) + '">Universities in ' + esc(c.name) + ' <span class="ar">→</span></button><button type="button" class="tlink" data-city-enquire>Ask about ' + esc(c.name) + '</button></div>';
+      '<div data-dz-pane></div><div class="dz-foot"><button type="button" class="btn ice sm" data-city-go="' + esc(c.match) + '">Universities in ' + esc(c.name) + ' <span class="ar">→</span></button><button type="button" class="tlink" data-city-enquire>Shortlist campuses in ' + esc(c.name) + ' →</button></div>';
     renderDossier(c);
   }
   if (dossier) {
@@ -486,7 +488,7 @@
       if (t) { cityTab = t.getAttribute('data-tab'); $$('[data-tab]', dossier).forEach(function (b) { b.setAttribute('aria-selected', b === t); }); renderDossier(curCity); return; }
       var g = e.target.closest('[data-city-go]');
       if (g) { uniState.q = curCity.name.replace('é', 'e'); $('[data-u-q]').value = curCity.name; renderUnis(true); goTo('universities'); return; }
-      if (e.target.closest('[data-city-enquire]')) { setDestination('Canada — studying in ' + curCity.name); goTo('contact', '#l-name'); }
+      if (e.target.closest('[data-city-enquire]')) { setDestination('Canada — campus shortlist in ' + curCity.name); prefill('#l-pref', curCity.name); goTo('counselling-form', '#l-name'); }
     });
     dossier.addEventListener('keydown', function (e) {
       var tabs = $$('[data-tab]', dossier), i = tabs.indexOf(document.activeElement); if (i < 0) return;
@@ -584,7 +586,7 @@
     profile.addEventListener('click', function (e) {
       if (!e.target.closest('[data-u-enquire]')) return;
       var u = U.filter(function (x) { return x.id === uniState.sel; })[0];
-      setDestination('Canada — ' + u.name + (uniState.level ? ' (' + uniState.level + ')' : '')); if (uPick) { uPick.value = u.name; uPick.dispatchEvent(new Event('change')); } goTo('contact', '#l-name');
+      setDestination('Canada — ' + u.name + (uniState.level ? ' (' + uniState.level + ')' : '')); if (uPick) { uPick.value = u.name; uPick.dispatchEvent(new Event('change')); } goTo('counselling-form', '#l-name');
     });
     renderUnis(); selectUni('uoft');
 
@@ -636,7 +638,7 @@
     var dt; $('[data-d=q]').addEventListener('input', function (e) { clearTimeout(dt); dt = setTimeout(function () { dState.q = e.target.value; dState.n = 12; renderDir(); }, 140); });
     ['prov', 'type', 'pgwp'].forEach(function (k) { $('[data-d=' + k + ']').addEventListener('change', function (e) { dState[k] = e.target.value; dState.n = 12; renderDir(); }); });
     $('[data-d-more]').addEventListener('click', function () { dState.n += 12; renderDir(true); });
-    dList.addEventListener('click', function (e) { var b = e.target.closest('[data-d-enq]'); if (!b) return; setDestination('Canada — ' + b.getAttribute('data-d-enq')); goTo('contact', '#l-name'); });
+    dList.addEventListener('click', function (e) { var b = e.target.closest('[data-d-enq]'); if (!b) return; setDestination('Canada — ' + b.getAttribute('data-d-enq')); goTo('counselling-form', '#l-name'); });
     renderDir();
   }
 
@@ -672,6 +674,11 @@
     env: '<path d="M5 19c8 0 14-6 14-14C11 5 5 11 5 19zM5 19l8-8"/>',
     hosp: '<path d="M4 18h16M6 18a6 6 0 0112 0M12 6v2M3 21h18"/>'
   };
+  /* v140: the ticket count follows level + field + region. The DLI data lists broad faculty / programme
+   * areas (e.g. "Science", "Technology", "IT"), so each field is matched to the faculties that teach it. */
+  var CNT = { eng: /engineering/i, cs: /computer|computing|mathematic|\bIT\b|technology|science/i, bus: /business|management|commerce|accounting/i,
+    health: /medicine|nursing|health|pharmacy/i, data: /computer|computing|mathematic|statistic|data|\bIT\b|technology|science/i,
+    bio: /science|biolog|agricultur/i, env: /environment|forestry|marine|ocean|energy|agricultur|horticultur/i, hosp: /hospitality|tourism|culinary/i };
   var B = { level: 'ma', area: 'cs', region: '' }, result = $('[data-result]');
   function pickRow(key, items) {
     var box = $('[data-b=' + key + ']');
@@ -680,7 +687,8 @@
   }
   function renderResult(animate) {
     var L = LEVELS.filter(function (x) { return x.k === B.level; })[0], F = FIELDS.filter(function (x) { return x.k === B.area; })[0], R = REGIONS.filter(function (x) { return x.k === B.region; })[0];
-    var pool = UNIS.filter(function (u) { return (!R.p || R.p.indexOf(provOf(u)) > -1) && u.pgwp !== 'No' && L.types.indexOf(u.type) > -1; });
+    var pool = UNIS.filter(function (u) { return (!R.p || R.p.indexOf(provOf(u)) > -1) && u.pgwp !== 'No' && L.types.indexOf(u.type) > -1 && (CNT[F.k] || F.re).test(u.programs || ''); });
+    var none = !pool.length; // no curated match for this combination: never show a made-up number
     var strong = UNIS.filter(function (u) { return u.ranked && (!R.p || R.p.indexOf(provOf(u)) > -1) && F.re.test(u.programs) && L.types.indexOf(u.type) > -1; }).slice(0, 5);
     var collegeLevel = B.level === 'dip' || B.level === 'pgc';
     var place = R.l === 'Anywhere' ? 'Canada' : R.l, code = 'TC·' + B.level.toUpperCase() + '·' + F.k.toUpperCase() + (B.region ? '·' + B.region.toUpperCase() : '·CA');
@@ -688,7 +696,7 @@
       '<div class="tk-top"><span>Pathway ticket</span><span class="tk-no">' + code + '</span></div>' +
       '<div class="tk-route"><div><small>Level</small><b>' + esc(L.l) + '</b></div><i aria-hidden="true"></i><div><small>Field</small><b>' + esc(F.l) + '</b></div><i aria-hidden="true"></i><div><small>Region</small><b>' + esc(R.l) + '</b></div></div>' +
       '<p class="big">' + esc(F.l) + ' at <em>' + esc(L.l.toLowerCase()) + '</em> level</p><p class="lede tk-d">' + esc(F.d) + '</p>' +
-      '<div class="tk-stats"><div class="tk-num"><b data-tk-count="' + pool.length + '">' + fmt(pool.length) + '</b><small>institutions on IRCC’s DLI list in ' + esc(place) + ' offer this level and aren’t listed as PGWP-ineligible</small></div>' +
+      '<div class="tk-stats"><div class="tk-num' + (none ? ' tk-none' : '') + '">' + (none ? '<b data-tk-count="0" data-tk-none>Verified per programme</b><small>Confirmed by your counsellor &mdash; we hold no curated count for ' + esc(F.l) + ' at ' + esc(L.l.toLowerCase()) + ' level in ' + esc(place) + '</small>' : '<b data-tk-count="' + pool.length + '">' + fmt(pool.length) + '</b><small>institutions on IRCC’s DLI list in ' + esc(place) + ' offer this level, have a faculty or programme area covering ' + esc(F.l.toLowerCase()) + ' and aren’t listed as PGWP-ineligible</small>') + '</div>' +
       '<div class="tk-dur"><small>Typical length</small><b>' + esc(L.yrs) + '</b><span class="tk-bar"><i style="--w:' + L.bar + '%"></i></span></div></div>' +
       '<div class="tk-tear" aria-hidden="true"></div>' +
       '<h5>What the route looks like</h5><p class="tk-p">' + esc(L.route) + '</p>' +
@@ -700,6 +708,7 @@
     if (animate && !reduce) {
       var tk = $('[data-tk]', result); tk.classList.add('reprint');
       var nEl = $('[data-tk-count]', result), to = +nEl.getAttribute('data-tk-count'), from = result._last || 0, t0 = 0;
+      if (none) nEl = { textContent: '' };
       requestAnimationFrame(function step(t) { t0 = t0 || t; var p = Math.min(1, (t - t0) / 700), e = 1 - Math.pow(1 - p, 3); nEl.textContent = fmt(from + (to - from) * e); if (p < 1) requestAnimationFrame(step); });
     }
     result._last = pool.length;
@@ -710,8 +719,8 @@
       var L = LEVELS.filter(function (x) { return x.k === B.level; })[0], F = FIELDS.filter(function (x) { return x.k === B.area; })[0], R = REGIONS.filter(function (x) { return x.k === B.region; })[0];
       if (e.target.closest('[data-b-go]')) {
         setDestination('Canada pathway — ' + F.l + ' · ' + L.l + ' · ' + R.l);
-        var lv = $('#l-level'); if (lv) $$('option', lv).forEach(function (o) { if (o.value && L.l.indexOf(o.value.split(' ')[0]) === 0) lv.value = o.value; });
-        goTo('contact', '#l-name');
+        prefill('#l-level', L.l); prefill('#l-pref', F.l + (R.k ? ' · ' + R.l : ''));
+        goTo('counselling-form', '#l-name');
       }
       if (e.target.closest('[data-b-unis]')) {
         var map = { eng: 'eng', cs: 'cs', bus: 'bus', health: 'health', data: 'cs', bio: 'sci', env: 'env', hosp: '' };
@@ -957,6 +966,7 @@
     $$('[data-dest-clear]').forEach(function (b) { b.hidden = text === DEFAULT_DEST; });
   }
   $$('[data-dest-clear]').forEach(function (b) { b.addEventListener('click', function () { setDestination(DEFAULT_DEST); }); });
+  document.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('a[data-dest]'); if (a) setDestination(a.getAttribute('data-dest')); });
   try { var picked = localStorage.getItem('selectedUniversity'); if (picked) { localStorage.removeItem('selectedUniversity'); setDestination('Canada — ' + picked); } } catch (err) { /* storage unavailable */ }
 
   $$('form[data-lead-form]').forEach(function (form) {
@@ -1022,8 +1032,9 @@
       e.preventDefault(); status('');
       var data = {}; new FormData(form).forEach(function (v, k) { data[k] = v; });
       var firstBad = null;
-      ['l-name', 'l-email', 'l-phone'].forEach(function (id) { if (checks[id] && !checks[id](true) && !firstBad) firstBad = $('#' + id, form); });
-      if (firstBad) { status('err', 'Please correct the highlighted details before sending.'); firstBad.focus(); return; }
+      ['l-name', 'l-phone', 'l-email'].forEach(function (id) { if (checks[id] && !checks[id](true) && !firstBad) firstBad = $('#' + id, form); });
+      ['l-level', 'l-intake'].forEach(function (id) { var f = $('#' + id, form); if (!f) return; var bad = !f.value; f.classList.toggle('bad', bad); if (bad) f.setAttribute('aria-invalid', 'true'); else f.removeAttribute('aria-invalid'); if (bad && !firstBad) firstBad = f; });
+      if (firstBad) { status('err', 'Please complete the highlighted details before sending.'); firstBad.classList.add('bad'); firstBad.setAttribute('aria-invalid', 'true'); firstBad.focus(); return; }
       data.phone = (data.country_code || '') + ' ' + (data.phone_number || '');
       delete data.country_code; delete data.phone_number;
       var extra = $$('[data-x]', form).filter(function (s) { return s.value; }).map(function (s) { return s.getAttribute('data-x') + ': ' + s.value; });
@@ -1121,15 +1132,21 @@
         var lock = i >= 4;
         return '<li class="' + (lock ? 'lock' : '') + (idx === nowIdx ? ' now' : '') + '"><time>' + (idx === nowIdx ? 'Now' : lock ? 'Step ' + (i + 1) : 'Next') + '</time><b>' + st[1] + '</b></li>';
       });
-      tl.innerHTML = rows.join('') + '<li class="unl"><a href="#contact" data-adm-unlock><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Unlock my full intake plan — free</a></li>';
+      tl.innerHTML = rows.join('');
       var name = MS[m] === 'Sep' ? 'September' : MS[m] === 'Jan' ? 'January' : 'May';
+<<<<<<< Updated upstream
       note.innerHTML = fast ? '<b>' + name + ' ' + y + ' is still open.</b> We can start your application this month and fast-track every step &mdash; contact us today to secure your seat.' : '<b>Great timing for ' + name + ' ' + y + '.</b> Start early for the widest choice of programmes and scholarships.';
+=======
+      var ct = $('[data-adm-cta-t]'); if (ct) ct.textContent = name + ' ' + y;
+      note.innerHTML = fast ? '<b>' + name + ' ' + y + ' is a tight timeline.</b> Some suggested steps are already due, so check each programme&rsquo;s application deadline and IRCC processing times before you plan around it &mdash; a counsellor can help you compare it with the next intake.' : '<b>Great timing for ' + name + ' ' + y + '.</b> Start early for the widest choice of programmes and scholarships.';
+>>>>>>> Stashed changes
       note.classList.remove('warn'); note.classList.add('go');
     }
-    tl.addEventListener('click', function (e) {
-      if (!e.target.closest('[data-adm-unlock]')) return;
+    var admCta = $('[data-adm-cta]');
+    if (admCta) admCta.addEventListener('click', function (e) {
       var name = MS[m] === 'Sep' ? 'September' : MS[m] === 'Jan' ? 'January' : 'May', v = 'Canada — Intake plan: ' + name + ' ' + yearSel.value;
       $$('[data-dest-input]').forEach(function (i) { i.value = v; }); $$('[data-dest-label]').forEach(function (l) { l.textContent = v; }); $$('[data-dest-clear]').forEach(function (c) { c.hidden = false; });
+      prefill('#l-intake', (MS[m] === 'Sep' ? 'Sept' : MS[m]) + ' ' + yearSel.value);
     });
     intakeBtns.forEach(function (b) { b.addEventListener('click', function () { m = +b.getAttribute('data-m'); intakeBtns.forEach(function (x) { x.setAttribute('aria-checked', x === b); }); draw(); }); });
     yearSel.addEventListener('change', draw);

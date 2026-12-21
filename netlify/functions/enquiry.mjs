@@ -91,7 +91,10 @@ const FIELD_LIMITS = {
 // because this file has not been updated to know about it.
 const KNOWN_FIELDS = new Set(['name', 'email', 'phone', 'phone_number',
   'country_code', 'destination', 'from_name', 'page', 'botcheck',
-  'access_key', 'subject']);
+  'access_key', 'subject',
+  // the Canada form also folds these into `destination` (Level/Intake/Preferred), which the
+  // sheet splits into columns — skip them here so the email doesn't list them twice
+  'qualificationLevel', 'targetIntake', 'preferredCityOrField']);
 const MAX_EXTRA_FIELDS = 12;
 
 /** Collapse whitespace and strip CR/LF.
@@ -318,7 +321,7 @@ async function storeInSupabase(f, country) {
  * The Canada form folds its extra fields into `destination`
  * ("… · State: X · Course: Y · Call time: Z · University: U"); they are split
  * back out here into the sheet's own columns. */
-const SHEET_FIELD_RE = /^(State|Course|Call time|University|Intake|Level):\s*(.+)$/i;
+const SHEET_FIELD_RE = /^(State|Course|Call time|University|Intake|Level|Preferred):\s*(.+)$/i;
 
 export function sheetLead(f, country) {
   const parts = String(f.destination || '').split(' · ').map((x) => x.trim()).filter(Boolean);
@@ -332,13 +335,14 @@ export function sheetLead(f, country) {
   const interest = head.replace(/^Callback request\s*[—-]\s*/i, '');
   // "Canada — University of Toronto" (picked from the university explorer) is a shortlist
   let picked = /^Canada\s*[—-]\s*(.+)$/i.exec(interest);
-  if (picked && /^(General enquiry|Intake plan)/i.test(picked[1])) picked = null;
+  if (picked && /^(General enquiry|Intake plan|campus shortlist|Budget|Scholarships|studying in)/i.test(picked[1])) picked = null;
   const shortlist = got.university && !/^not decided$/i.test(got.university)
     ? got.university : (picked ? picked[1] : '');
   const notes = [];
   if (interest && !/General enquiry/i.test(interest)) notes.push('Interested in: ' + interest);
   if (got.intake) notes.push('Intake: ' + got.intake);
   if (got.level) notes.push('Level: ' + got.level);
+  if (got.preferred) notes.push('Preferred city/field: ' + got.preferred);
   return {
     country: country || 'Canada',
     name: f.name,

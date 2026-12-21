@@ -11,13 +11,20 @@
 (function () {
   'use strict';
 
+  /* Real Google reviews of Tutee Connect (Google Maps, copied word for word on 21 Dec 2026; long reviews
+   * are shortened with "…" but never reworded). Route and programme come only from what each reviewer wrote. */
+  var GOOGLE = 'https://maps.google.com/?cid=12091049584855982803';
   var STORIES = [
-    { reserved: true, from: 'Chennai', fromCode: 'MAA', to: 'Toronto', toCode: 'YYZ', prog: 'MS DATA', pl: "Master's · Data Science" },
-    { reserved: true, from: 'Dubai', fromCode: 'DXB', to: 'Vancouver', toCode: 'YVR', prog: 'MBA', pl: 'MBA · Business' },
-    { reserved: true, from: 'Bengaluru', fromCode: 'BLR', to: 'Montréal', toCode: 'YUL', prog: 'BSC CS', pl: "Bachelor's · Computer Science" },
-    { reserved: true, from: 'Hyderabad', fromCode: 'HYD', to: 'Calgary', toCode: 'YYC', prog: 'MENG', pl: "Master's · Engineering" },
-    { reserved: true, from: 'Abu Dhabi', fromCode: 'AUH', to: 'Ottawa', toCode: 'YOW', prog: 'PG HLTH', pl: 'Postgraduate certificate · Healthcare' },
-    { reserved: true, from: 'Kochi', fromCode: 'COK', to: 'Halifax', toCode: 'YHZ', prog: 'DIP HOSP', pl: 'Diploma · Hospitality' }
+    { name: 'Saigayathri', stars: 4, when: 'a month ago', fromCode: 'TC', from: 'Tutee Connect', to: 'Canada', toCode: 'CAN', prog: 'STUDY PERMIT', programme: 'Canada study permit',
+      quote: 'I would like to express my heartfelt gratitude to the entire team for their constant support and guidance throughout my Canada study permit journey. … My sincere appreciation to Karthikeyan for helping me with college selection, the application process, and education loan assistance. … I\'m extremely happy to have received my passport submission request from IRCC, and I\'m grateful to everyone who played a part in making this journey possible.' },
+    { name: 'Hariprakash Palanisamy', stars: 5, when: 'a week ago', fromCode: 'TC', from: 'Tutee Connect', to: 'United Kingdom', toCode: 'UK', prog: 'MSC ATM', programme: 'MSc Air Transport Management · Coventry University',
+      quote: 'From day one, their team provided dependable, stress-free support and handled every stage of the process seamlessly. … What I appreciate most is that their support did not stop once I received my visa. Even after arriving in the UK, they still answer my calls promptly and continue to guide me whenever I need help.' },
+    { name: 'Dhanush Sivakumar', stars: 5, when: '2 months ago', fromCode: 'TC', from: 'Tutee Connect', to: 'United Kingdom', toCode: 'UK', prog: 'MSC MED', programme: 'MSc Medical Imaging · Nottingham Trent University (offer)',
+      quote: 'They provided excellent counselling and guidance in choosing the right course and university based on my interests and career plans. Even after receiving the offer, they continued to support me with the next steps and connected me with their bank teams for the education loan process, accommodation and  flight ticket bookings.' },
+    { name: 'Navin', stars: 5, when: '2 months ago', fromCode: 'TC', from: 'Tutee Connect', to: 'United Kingdom', toCode: 'UK', prog: 'CARDIFF', programme: 'Cardiff University',
+      quote: 'What truly sets Tutee Connect apart is how far they go for their students. They didn\'t just stop at getting me admitted and securing my visa; they helped me lock down my accommodation, book my flight tickets, and even arranged a SIM card so I was connected the moment I landed.' },
+    { name: 'Baktho', stars: 5, when: '3 weeks ago', fromCode: 'TC', from: 'Tutee Connect', to: 'United Kingdom', toCode: 'UK', prog: 'RUSSELL', programme: 'Russell Group university',
+      quote: 'Unlike other consultancies tutee does not have country and uniwise restrictions. … they even had their members conduct mock interviews for any visa related interviews that might happen. … From the start of it all till i got my visa and even further beyond, tutee was absolutely worth the investment for me.' }
   ];
   var RESERVED = 'This seat is reserved for a Tutee Connect student now studying in Canada. Their story boards here only once they approve every word.';
 
@@ -45,8 +52,8 @@
       '<span class="fb-c">' + cells(s.fromCode, 3) + '</span>' +
       '<span class="fb-c">' + cells(s.toCode, 3) + '</span>' +
       '<span class="fb-c">' + cells(r ? 'YOU' : s.name.split(' ')[0], 6) + '</span>' +
-      '<span class="fb-c hide-s">' + cells(r ? s.prog : s.programme, 8) + '</span>' +
-      '<span class="fb-st"><i></i>' + (r ? 'Open seat' : 'Boarded') + '</span></button>';
+      '<span class="fb-c hide-s">' + cells(s.prog, 8) + '</span>' +
+      '<span class="fb-st"><i></i>' + (r ? 'Open seat' : '★ ' + s.stars + '.0') + '</span></button>';
   }).join('');
   var rows = rowsEl.querySelectorAll('.fb-row');
 
@@ -83,10 +90,10 @@
     root.querySelector('[data-fb-gate-no]').textContent = 'Gate ' + (i < 9 ? '0' : '') + (i + 1);
     root.querySelector('[data-fb-route]').innerHTML = '<div><b>' + esc(s.fromCode) + '</b><small>' + esc(s.from) + '</small></div><i aria-hidden="true"><span>✈</span></i><div><b>' + esc(s.toCode) + '</b><small>' + esc(s.to) + '</small></div>';
     var av = root.querySelector('[data-fb-av]');
-    av.innerHTML = s.photo ? '<img src="' + esc(s.photo) + '" alt="">' : (r ? '?' : esc(s.name.split(' ').map(function (w) { return w[0]; }).join('').slice(0, 2)));
+    av.innerHTML = r ? '?' : esc(s.name.split(' ').map(function (w) { return w[0]; }).join('').slice(0, 2).toUpperCase());
     root.querySelector('[data-fb-name]').textContent = r ? 'This seat could be yours' : s.name;
-    root.querySelector('[data-fb-meta]').textContent = r ? s.pl + ' · ' + s.to + ' · Sep 2027 intake' : [s.programme, s.institution, s.intake].filter(Boolean).join(' · ');
-    root.querySelector('[data-fb-stamp]').textContent = r ? 'Seat open' : 'Approved by student';
+    root.querySelector('[data-fb-meta]').textContent = r ? s.pl + ' · ' + s.to + ' · Sep 2027 intake' : [s.programme, 'Google review · ' + s.when].filter(Boolean).join(' · ');
+    root.querySelector('[data-fb-stamp]').innerHTML = r ? 'Seat open' : '<a href="' + GOOGLE + '" target="_blank" rel="noopener" style="color:inherit">' + '★★★★★'.slice(0, s.stars) + ' Google</a>';
   }
   details(0);
   function open(i) {
@@ -126,7 +133,7 @@
       clearInterval(auto);
       if (en[0].isIntersecting) {
         start();
-        if (!interacted && !reduce) auto = setInterval(function () { open((cur + 1) % rows.length); flap(rows[cur], 0); }, 5500);
+        if (!interacted && !reduce) auto = setInterval(function () { open((cur + 1) % rows.length); flap(rows[cur], 0); }, 9000);
       }
     }, { threshold: .3 }).observe(root);
   } else start();

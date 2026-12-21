@@ -46,10 +46,10 @@
       ['level', 'area', 'region'].forEach(function (k) { var b = $('[data-b="' + k + '"] button[data-v="' + pick[k].v + '"]'); if (b) b.click(); });
       var r = $('[data-result]'), big = $('.big', r), cnt = $('[data-tk-count]', r), cs = $('.tk-num small', r), dur = $('.tk-dur b', r), st = $('.tk-stamp span', r);
       var unis = $$('.tk li', r).slice(0, 3).map(function (li) { var s = $$('span', li); return '<li><span>' + esc(s[0].textContent) + '</span><span>' + esc(s[1] ? s[1].textContent : '') + '</span></li>'; }).join('');
-      var n = cnt ? +cnt.getAttribute('data-tk-count') : 0;
+      var n = cnt ? +cnt.getAttribute('data-tk-count') : 0, none = cnt && cnt.hasAttribute('data-tk-none');
       body.innerHTML = '<div class="qz-res"><h3 id="qz-q">' + (big ? big.innerHTML : 'Your Canada path') + '</h3>' +
         '<div class="qz-tags"><span>' + esc(pick.level.l) + '</span><span>' + esc(pick.area.l) + '</span><span>' + esc(pick.region.l) + '</span><span>' + esc(pick.intake.l === 'Not sure yet' ? 'Intake open' : pick.intake.l + ' intake') + '</span></div>' +
-        '<div class="qz-stats"><div><b data-qz-n>' + (reduce ? n.toLocaleString('en-CA') : '0') + '</b><small>' + esc(cs ? cs.textContent : 'matching institutions') + '</small></div><div><b>' + esc(dur ? dur.textContent : '—') + '</b><small>Typical length</small></div></div>' +
+        '<div class="qz-stats"><div><b' + (none ? ' class="qz-none"' : ' data-qz-n') + '>' + (none ? 'Verified per programme' : reduce ? n.toLocaleString('en-CA') : '0') + '</b><small>' + esc(cs ? cs.textContent : 'matching institutions') + '</small></div><div><b>' + esc(dur ? dur.textContent : '—') + '</b><small>Typical length</small></div></div>' +
         (unis ? '<p class="qz-list-h">Universities known for this area</p><ul class="qz-list">' + unis + '</ul>' : '') +
         (st ? '<p class="qz-note"><b>PGWP check · </b>' + esc(st.textContent) + '</p>' : '') +
         '<div class="qz-act"><button type="button" class="btn" data-qz-send>Send this to a counsellor <span class="ar">→</span></button><button type="button" class="qz-link" data-qz-full>See the full pathway</button><button type="button" class="qz-link" data-qz-again>Start again</button></div>' +
@@ -71,6 +71,7 @@
         if (pick.intake && pick.intake.l !== 'Not sure yet') {
           var inp = $('[data-dest-input]'), v = inp ? (inp.value + ' · Intake: ' + pick.intake.l).slice(0, 520) : '';
           if (v) { $$('[data-dest-input]').forEach(function (i) { i.value = v; }); $$('[data-dest-label]').forEach(function (l) { l.textContent = v; }); }
+          if (window.TCPrefill) { var IM = { September: 'Sept 2027', January: 'Jan 2028', May: 'May 2028' }; if (IM[pick.intake.l]) window.TCPrefill('#l-intake', IM[pick.intake.l]); }
         }
         return;
       }

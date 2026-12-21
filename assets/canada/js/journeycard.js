@@ -24,6 +24,11 @@
     var lv = (level && LV[level.value]) || 'ANY';
     form.querySelector('[data-jc-m2]').textContent = fill('FREE<COUNSELLING<<' + lv + '<' + it, 36);
     card.classList.toggle('filled', !!n);
+    // live preview card beside the form
+    var hp = document.querySelector('[data-jc-holder]'), ip = document.querySelector('[data-jc-intake]');
+    if (hp) hp.textContent = n ? n.split(/\s+/).slice(0, 3).join(' ').slice(0, 26) : 'YOUR NAME';
+    if (ip) ip.textContent = intake && intake.value && intake.value !== 'Not sure yet' ? intake.value.toUpperCase() : 'OPEN';
+    var pv = document.querySelector('[data-jc-prev]'); if (pv) pv.classList.toggle('filled', !!n);
   }
   ['input', 'change'].forEach(function (ev) { form.addEventListener(ev, update); });
   form.addEventListener('reset', function () { setTimeout(update, 0); });
@@ -55,6 +60,7 @@
   if (!wrap || !form) return;
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var front = wrap.querySelector('[data-jc-open]');
+  var inline = form.classList.contains('jc-inline'); // v140: form is always visible, no flip
 
   function open() {
     if (form.classList.contains('open')) return;
@@ -63,9 +69,11 @@
     setTimeout(function () { form.classList.add('grown'); }, reduce ? 0 : 450);
     setTimeout(function () { var n = form.querySelector('#l-name'); if (n) n.focus({ preventScroll: true }); }, reduce ? 0 : 900);
   }
-  front.addEventListener('click', open);
-  /* Anything that writes into the form (postcard, programme picks…) opens it too. */
-  form.addEventListener('focusin', function (e) { if (e.target !== front) open(); });
+  if (!inline && front) {
+    front.addEventListener('click', open);
+    /* Anything that writes into the form (postcard, programme picks…) opens it too. */
+    form.addEventListener('focusin', function (e) { if (e.target !== front) open(); });
+  }
 
   function centre() {
     var r = wrap.getBoundingClientRect(), hdr = 92;
@@ -74,12 +82,12 @@
     wrap.classList.remove('call'); void wrap.offsetWidth; wrap.classList.add('call');
   }
   window.addEventListener('click', function (e) {
-    var a = e.target.closest && e.target.closest('a[href="#contact"]'); if (!a) return;
+    var a = e.target.closest && e.target.closest('a[href="#contact"],a[href="#counselling-form"]'); if (!a) return;
     setTimeout(centre, 30);          // runs after the site's own anchor scroll and replaces it
     setTimeout(function () {         // settle: correct any drift from content revealed on the way
       var r = wrap.getBoundingClientRect(), want = Math.max(92, (innerHeight - r.height) / 2);
       if (Math.abs(r.top - want) > 8) window.scrollBy({ top: r.top - want, behavior: reduce ? 'auto' : 'smooth' });
     }, 1300);
   }, true);
-  if (location.hash === '#contact') setTimeout(centre, 400);
+  if (location.hash === '#contact' || location.hash === '#counselling-form') setTimeout(centre, 400);
 })();
