@@ -1,5 +1,12 @@
 # Tutee Connect — Canada landing page
 
+> **Source of truth (November 2026):** this repository is the only source for this site. The
+> shared generator `_tooling` (the `tutee-tooling` repo) is **retired for this site**: its copies
+> predate the 2026 security, SEO and content work, so never run `install_netlify.py`,
+> `assemble.py canada`, `build_unipage.py canada`, `localise_ca.py` or `build_dataset_ca.py`
+> against this folder. Edit the files here directly. Notes below that mention `_tooling` are
+> kept for history.
+
 ## v7 (Oct 2026): recreated from the client reference concept
 
 - Hero skyline (`assets/img/photos/hero-toronto-concept.jpg`), manifesto campus
@@ -64,14 +71,15 @@
 - **New section:** Scholarships & financial support (`#scholarships`); FAQ now sits before
   Student experiences. Finance keeps the estimator and work rules.
 - The hero photo is 1166×1143; a 2400px+ licensed Toronto skyline at blue hour would make the
-  hero sharper — swap `students-campus.jpg` (and update credits).
+  hero sharper — swap `students-campus.webp` (and update credits).
 
 ## October 2026 (v2): "Royal Canada" redesign
 
 `index.html` now uses `assets/canada/css/royal.css` + `assets/canada/js/royal.js`
 (Playfair Display + Manrope, SIL OFL, self-hosted). The v1 files (`north.css`, `north.js`,
 Fraunces/Inter fonts, `canada-map.svg`) are no longer referenced and can be deleted.
-`index-classic.html` is the original generated page; `universities.html` is unchanged.
+`index-classic.html` (the original generated page) and `universities.html` (the old directory)
+were removed in November 2026; their URLs now redirect to `/` and `/explore-universities`.
 
 Sections: hero (3 destinations, cursor parallax) · manifesto · destinations atlas (map +
 city dossiers, Ontario–Québec zoom) · university explorer (19 profiles on a map) + search
@@ -99,13 +107,14 @@ stories (consent-only placeholders — add real ones in `STORIES` in royal.js) �
 
 `index.html` is now a standalone, hand-written page with its own visual identity
 (forest/midnight, maple red, ivory; Fraunces serif + Inter, both SIL OFL, self-hosted).
-It does **not** use `main.css`/`main.js`; the previous generated page is kept untouched as
-`index-classic.html`. `universities.html` is unchanged and still links back to
-`index.html#contact`, `#services` and `#testimonials`, which all exist on the new page.
+It does **not** use `main.css`/`main.js`. At the time the previous generated page was kept as
+`index-classic.html` and `universities.html` linked back to the new page; both were removed in
+November 2026 and now redirect (see "Previous generated page" below). The file list below is
+the v2 layout; the live page now uses `royal.css` and `royal.js`.
 
 ```
 index.html                       new Canada home page
-index-classic.html               previous generated page (kept for rollback)
+index-classic.html               previous generated page (removed Nov 2026)
 assets/canada/css/north.css      all styles for index.html
 assets/canada/js/north.js        map, explorer, path finder, cost planner, journey, life, FAQ, lead form
 assets/canada/img/canada-map.svg Natural Earth 1:50m outline (public domain), Lambert conformal conic
@@ -128,7 +137,15 @@ assets/canada/fonts/*.woff2      Fraunces 400/400i/600, Inter 400/500/600
 - **Lead form** posts to `/api/enquiry` with the same fields as the other pages (`name`, `email`,
   `country_code`+`phone_number` → `phone`, `destination`, `from_name`, `botcheck`). The
   path finder and the explorer's "Enquire" buttons write their summary into `destination`.
-  A university picked on `universities.html` (localStorage `selectedUniversity`) pre-fills it too.
+  It also reads a university left in localStorage (`selectedUniversity`) by the old directory
+  page; nothing writes that key since `universities.html` was removed in November 2026.
+- **Function abuse controls** (Nov 2026): `/api/enquiry` and `/api/ask` declare Netlify
+  `rateLimit` in their `config` (5 and 8 requests a minute per IP) and refuse requests whose
+  `Origin` is another site; `/api/ask` also requires an `Origin`. `/api/ask` takes only
+  `{ question }` and reads the FAQ (`[data-faq] .qa` blocks) from the site's own published
+  home page on the server, so callers can't supply their own grounding text — keep that
+  markup shape, or the AI answers switch off and the chat falls back to built-in answers.
+  The public `GET /api/enquiry` probe no longer lists recipient, sender or configured providers.
 - **Photos**: only the four licensed photos already in `assets/img/photos` are used. Vancouver,
   Calgary, Ottawa and Halifax use labelled vector illustrations; replace them with CC0/CC-BY
   photos when available (edit `LIFE` in `north.js`, and update CREDITS.md + footer credit).
@@ -137,7 +154,15 @@ assets/canada/fonts/*.woff2      Fraunces 400/400i/600, Inter 400/500/600
 
 ---
 
-## Previous generated page (now index-classic.html)
+## Previous generated page (removed November 2026)
+
+> **Removed:** `index-classic.html`, `universities.html` and the files only they used
+> (`assets/css/main.css`, `assets/css/quicksand.css`, the Quicksand fonts, `assets/js/main.js`,
+> `assets/js/services-data.js`, `assets/js/supabase-config.js`, `assets/js/supabase-data.js`,
+> `assets/img/logo/icon.png`, `assets/img/logo/logo.png` and the four `.jpg` photo originals).
+> `netlify.toml` sends the old URLs to `/` and `/explore-universities` with a 301. The notes in
+> this section and the next three are kept for history only. Running the `_tooling` build
+> (`assemble.py canada`, `build_unipage.py canada`) would recreate the removed pages.
 
 A static rebuild of the USA landing page (https://pageus.netlify.app/#/) for the Canadian market.
 Same layout, same Tailwind classes, same animations — Canadian content.
@@ -339,7 +364,9 @@ Double-click `index.html`. Every path is relative so this works fine. The one di
 `/api/enquiry` does not exist without a server, so form submissions fail — so test **real
 form submissions over the server**.
 
-### Rebuilding
+### Rebuilding (historical: `_tooling` is retired for this site)
+
+Do not run these any more; see the notice at the top. Kept for reference:
 
 ```bash
 cd "/Users/tuteeconnect/Landing Page/_tooling"
@@ -350,8 +377,8 @@ python3 build_unipage.py canada # rebuild CANADA/universities.html
 python3 verify_site.py canada   # check the result
 ```
 
-**Never hand-edit `index.html` or `universities.html`** — the next build overwrites them. Edit
-`_tooling/fragments-canada/*.html`, or better, the `localise_ca.py` replacement that produces them.
+Since November 2026, `index.html` and `explore-universities.html` are edited here directly
+(`universities.html` has been removed).
 
 ### Deploying
 

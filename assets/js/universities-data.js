@@ -12,8 +12,9 @@
  *     study-canada/study-permit/prepare/
  *     designated-learning-institutions-list.html
  *   feed:    /content/dam/ircc/documents/json/dli/dli-full-list.json
- *   snapshot: _tooling/reference/ircc-dli-full-list.json (downloaded 2026-08-24)
- *   rebuild:  python3 _tooling/build_dataset_ca.py
+ *   snapshot: ircc-dli-full-list.json (downloaded 2026-08-24), kept under
+ *             reference/ in the retired _tooling repo
+ *   updates:  edit this file here; _tooling is retired for this site
  *
  * `pgwp` is REAL DATA, unlike the UK page's `offerRate` placeholder that it
  * replaces. It reports whether graduating from the institution can qualify a

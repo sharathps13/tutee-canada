@@ -105,8 +105,8 @@
       btn.disabled = true; btn.textContent = 'Sending…';
       fetch('/api/enquiry', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data) })
         .then(function (r) { return r.json().catch(function () { return { success: false }; }); })
-        .then(function (res) { if (res && res.success) { say('ok', 'Thank you — a counsellor will call you soon.'); cb.reset(); ccSet(); } else say('err', (res && res.message) || 'Something went wrong. Please try again, or WhatsApp us on +91 735-836-4959.'); })
-        .catch(function () { say('err', 'Network error. Please check your connection, or WhatsApp us on +91 735-836-4959.'); })
+        .then(function (res) { if (res && res.success) { say('ok', 'Thank you — a counsellor will call you soon.'); cb.reset(); ccSet(); } else say('err', (res && res.message) || 'Something went wrong. Please try again, or WhatsApp us on +91 73583 64959.'); })
+        .catch(function () { say('err', 'Network error. Please check your connection, or WhatsApp us on +91 73583 64959.'); })
         .then(function () { btn.disabled = false; btn.innerHTML = label; });
     });
   })();

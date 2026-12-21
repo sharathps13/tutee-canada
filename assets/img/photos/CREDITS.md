@@ -14,6 +14,12 @@ Each file was cropped and resized from the Commons original with `sips`; the
 exact crops are reproducible from `_tooling/README.md`. Output dimensions match
 the UK page's files so the layout cannot shift.
 
+> **November 2026:** the `.jpg` originals named below were deleted along with the
+> legacy pages (`index-classic.html`, `universities.html`), the only pages that
+> loaded them. The live pages use the `.webp` copies of the same photographs
+> (`students-campus`, `team-working`, `family`, `canada-city`), so the credits
+> and the footer credit line still apply.
+
 ---
 
 ## students-campus.jpg — hero (`#home`), 1166×1143
@@ -123,9 +129,9 @@ Rejected before installing, worth not retrying:
 > by Andrew Welch (CC0). Via Wikimedia Commons.
 
 **Only `family.jpg` (Cabbagetown) carries a mandatory attribution** — the other
-three are CC0. The line is generated from `PHOTO_CREDIT` in
-`_tooling/localise_ca.py`, so change it there and re-run `localise_ca.py` +
-`assemble.py canada` + `build_unipage.py canada`.
+three are CC0. The line lives in the `data-photo-credit` footer element of
+`index.html` and `explore-universities.html`; edit it there (`_tooling` is retired
+for this site).
 
 ## On photographs of people
 

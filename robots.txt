@@ -1,0 +1,6 @@
+# Tutee Connect — Study in Canada
+User-agent: *
+Allow: /
+Disallow: /api/
+
+Sitemap: https://canadatutee.netlify.app/sitemap.xml
