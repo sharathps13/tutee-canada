@@ -182,11 +182,12 @@
   }
 
   function askAI(text) {
-    var ctx = KB.map(function (e) { return 'Q: ' + e.q + '\nA: ' + e.text; }).join('\n\n');
+    /* Only the question is sent: /api/ask reads the same FAQ from this page on the server,
+       so the grounding text can't be swapped by a caller. */
     var ctl = new AbortController(); setTimeout(function () { ctl.abort(); }, 15000);
     return fetch('/api/ask', {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: ctl.signal,
-      body: JSON.stringify({ question: text, context: ctx })
+      body: JSON.stringify({ question: text })
     }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then(function (d) { if (!d || !d.answer) throw new Error('empty'); return d.answer; });
   }
