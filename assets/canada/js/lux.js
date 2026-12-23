@@ -103,6 +103,7 @@
       if (bad) { say('err', bad === nm ? 'Please enter your full name.' : bad === ph ? 'Please enter a valid mobile number.' : 'Please enter a valid email address.'); bad.focus(); return; }
       var dest = $('[data-dest-input]'), data = { name: nm.value.trim(), email: em.value.trim(), phone: (cc ? cc.value : '') + ' ' + ph.value.trim(), destination: 'Callback request — ' + (dest ? dest.value : 'Canada — General enquiry'), from_name: 'Tutee Connect Canada website', botcheck: $('[name=botcheck]', cb).value };
       try { data.page = location.host + location.pathname; } catch (x) { data.page = ''; }
+      data.region = window.TC_REGION === 'ae' ? 'UAE' : 'India';
       btn.disabled = true; btn.textContent = 'Sending…';
       fetch('/api/enquiry', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data) })
         .then(function (r) { return r.json().catch(function () { return { success: false }; }); })

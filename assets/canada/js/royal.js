@@ -37,6 +37,7 @@
     var els = document.elementsFromPoint ? document.elementsFromPoint(Math.min(innerWidth * .1, 140), 38) : [];
     for (var i = 0; i < els.length; i++) {
       var el = els[i]; if (hdr.contains(el)) continue;
+      if (el.closest && el.closest('[data-hero]')) return document.documentElement.classList.contains('m145'); // hero: light on desktop, full photo on phones
       for (; el && el !== document.documentElement; el = el.parentElement) {
         if (el.tagName === 'IMG' || el.tagName === 'VIDEO') return true;
         var m = getComputedStyle(el).backgroundColor.match(/[\d.]+/g);
@@ -69,6 +70,7 @@
   }
   window.addEventListener('scroll', rafOnce(onScroll), { passive: true });
   onScroll();
+  window.addEventListener('load', function () { setTimeout(checkDark, 200); setTimeout(checkDark, 1400); }); // the loader screen covers the page at first
   // in-page links: always land below the sticky header (scroll-padding handles it), and reveal header
   document.addEventListener('click', function (e) {
     var a = e.target.closest('a[href^="#"]'); if (!a) return;

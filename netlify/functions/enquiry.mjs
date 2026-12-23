@@ -325,6 +325,9 @@ async function storeInSupabase(f, country) {
 const SHEET_FIELD_RE = /^(State|Course|Call time|University|Intake|Level|Preferred):\s*(.+)$/i;
 
 export function sheetLead(f, country) {
+  // v144: which version of the page the visitor saw (region.js fills the hidden field)
+  const reg = ((f.extras || []).find(([k]) => k === 'region') || [])[1] || '';
+  const region = /^(India|UAE)$/.test(reg) ? reg : '';
   const parts = String(f.destination || '').split(' · ').map((x) => x.trim()).filter(Boolean);
   const got = {}; const rest = [];
   for (const part of parts) {
@@ -352,7 +355,7 @@ export function sheetLead(f, country) {
     state: got.state || '',
     shortlist,
     course: got.course || '',
-    lead_source: (country || 'Canada') + ' Landing Page' + (callback ? ' – Callback request' : ''),
+    lead_source: (country || 'Canada') + ' Landing Page' + (region ? ' – ' + region : '') + (callback ? ' – Callback request' : ''),
     call_time: got['call time'] || (callback ? 'Callback requested' : ''),
     destination: interest,
     message: notes.join(' · '),

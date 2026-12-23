@@ -20,9 +20,9 @@ r.addEventListener('scroll',function(){if(r.scrollLeft>6)c.classList.add('used')
 if(!vv||!matchMedia("(max-width:760px)").matches&&!("ontouchend" in window))return;
 function place(){raf=0;if(!f.classList.contains("kb-pin"))return;var top=vv.offsetTop+vv.height-f.offsetHeight-8;var T=Math.max(vv.offsetTop+8,top),L=vv.offsetLeft+10;f.style.width=(vv.width-20)+"px";f.style.top=T+"px";f.style.left=L+"px";var r=f.getBoundingClientRect();if(Math.abs(r.top-T)>1||Math.abs(r.left-L)>1){f.style.top=(2*T-r.top)+"px";f.style.left=(2*L-r.left)+"px";}}
 function q(){if(!raf)raf=requestAnimationFrame(place);}
-function pin(){if(f.classList.contains("kb-pin"))return;ph=document.createElement("div");ph.style.height=f.offsetHeight+"px";f.parentNode.insertBefore(ph,f);var had=document.activeElement===i;document.body.appendChild(f);if(had){try{i.focus({preventScroll:true});}catch(x){}}f.classList.add("kb-pin");h.classList.add("kb-open");place();}
+function pin(){if(f.classList.contains("kb-pin")||i.closest(".tai-panel"))return;f.classList.add("kb-pin");ph=document.createElement("div");ph.style.height=f.offsetHeight+"px";f.parentNode.insertBefore(ph,f);var had=document.activeElement===i;document.body.appendChild(f);if(had){try{i.focus({preventScroll:true});}catch(x){}}f.classList.add("kb-pin");h.classList.add("kb-open");place();}
 function unpin(){f.classList.remove("kb-pin");h.classList.remove("kb-open");f.style.top=f.style.left=f.style.width="";if(ph){ph.parentNode.insertBefore(f,ph);ph.remove();ph=null;}}
-i.addEventListener("touchend",function(e){if(document.activeElement===i)return;e.preventDefault();pin();try{i.focus({preventScroll:true});}catch(x){i.focus();}},{passive:false});
+i.addEventListener("touchend",function(e){if(document.activeElement===i||i.closest(".tai-panel"))return;e.preventDefault();pin();try{i.focus({preventScroll:true});}catch(x){i.focus();}},{passive:false});
 i.addEventListener("focus",pin);
 i.addEventListener("blur",function(){setTimeout(function(){if(document.activeElement!==i)unpin();},50);});
 f.addEventListener("submit",function(){setTimeout(q,60);});

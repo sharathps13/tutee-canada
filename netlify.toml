@@ -99,6 +99,25 @@
   [headers.values]
     Cache-Control = "no-store"
 
+# ---------------------------------------------------------- UAE version (v144)
+# /ae serves the same page; assets/canada/js/region.js switches it to the UAE version.
+[[redirects]]
+  from = "/ae/assets/*"
+  to = "/assets/:splat"
+  status = 200
+[[redirects]]
+  from = "/ae/explore-universities.html"
+  to = "/explore-universities.html"
+  status = 200
+[[redirects]]
+  from = "/ae"
+  to = "/index.html"
+  status = 200
+[[redirects]]
+  from = "/ae/"
+  to = "/index.html"
+  status = 200
+
 # ---------------------------------------------------------- internal files (404)
 # publish = "." serves every tracked file. These paths are working files, not pages: docs,
 # build tooling, templates, Apps Script source, function source and archives. Answer them with
