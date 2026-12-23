@@ -484,6 +484,7 @@
     });
     bindSeg($('.dests .seg'), cityMap);
     selectCity('toronto');
+    window.__CITIES = CITIES; // phones (mobile.js) build the postcard deck from the same city list
     window.__selectCity = function (id) { if (cityMap.view() === 'corridor' && !EAST[id]) { cityMap.setView('all'); setSeg($('.dests .seg'), 'all'); } selectCity(id); };
     dossier.addEventListener('click', function (e) {
       var t = e.target.closest('[data-tab]');

@@ -54,6 +54,7 @@
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && isOpen) close(); });
   // the "Ask Tutee" FAQ link / any link to the chat while it is in the window: just keep the window open
   window.TCAskOpen = open;
+  window.TCAskToggle = function () { isOpen ? close() : open(); };
 
   // phones: while the keyboard is open, keep the chat window inside the visible area above it
   var vv = window.visualViewport;

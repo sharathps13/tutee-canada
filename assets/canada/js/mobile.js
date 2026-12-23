@@ -1,6 +1,6 @@
 /* Phone layouts (v145) — the designs picked from the "Canada phone layouts" options page:
- *   1B hero full-screen photo · 2B trust 2×2 · 4C news top list · 5B city postcards + slide-up dossier
- *   6A universities swipe cards (unchanged) · 7A pathway one question at a time · 8A callback (tighter)
+ *   1B hero full-screen photo · 2B trust 2×2 · 4C → v153 news lead story + wire (one screen) · 5B city postcards + slide-up dossier
+ *   5B → v150 postcard deck (one screen) · 6A → v154 universities map & list (one screen) · 7A pathway one question at a time · 8A callback (tighter)
  *   9C admissions two tabs · 10B journey swipe cards · 11A work figures (unchanged) · 13B permit vertical steps
  *   14B careers swipe cards · 15A family accordion · 16A seasons (unchanged) · 17A FAQ chat first
  *   18C one review with arrows · 20A card first (unchanged) · footer: Germany design (v146)
@@ -9,6 +9,11 @@
 (function () {
   'use strict';
   var mq = matchMedia('(max-width: 760px)');
+  // The phone layout is built when the page loads. If the window is then resized across the phone width
+  // (desktop browser made narrow, or the dev-tools phone view switched on without reloading), reload so the
+  // right layout is built — otherwise the desktop layout would stay squeezed into a phone-sized window.
+  var rq = 0, onCross = function () { clearTimeout(rq); rq = setTimeout(function () { location.reload(); }, 300); };
+  if (mq.addEventListener) mq.addEventListener('change', onCross); else if (mq.addListener) mq.addListener(onCross);
   if (!mq.matches) return;                         // built once, for phones; a phone stays a phone
   var d = document, html = d.documentElement;
   html.classList.add('m145');
@@ -57,6 +62,128 @@
     var y0 = null; // swipe the sheet down to close
     shell.addEventListener('touchstart', function (e) { y0 = shell.scrollTop <= 0 ? e.touches[0].clientY : null; }, { passive: true });
     shell.addEventListener('touchmove', function (e) { if (y0 !== null && e.touches[0].clientY - y0 > 70) { y0 = null; close(); } }, { passive: true });
+  }
+
+  /* v150 · Destinations = "B · Postcard deck": the section fits one screen; one postcard per city (all 8), swiped
+   * sideways; tapping a postcard opens the same dossier sheet. Cities without a photo show a close-up of the map. */
+  var dsec = $('#destinations'), CI = window.__CITIES || [];
+  if (dsec && dos && CI.length && window.__selectCity) {
+    var dwrap = $('.wrap', dsec), dhead = $('.head', dsec), mapImg = $('.map-art img', dsec);
+    var deck = el('div', 'm-deck'), ddots = dots(el('div', 'm-dots m-deck-dots'), CI.length);
+    var cue = el('p', 'm-deck-cue', '← Swipe for all ' + CI.length + ' cities →');
+    var esc2 = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+    CI.forEach(function (c, i) {
+      var art = d.getElementById('city-' + c.id), txt = art ? art.textContent : '';
+      var m = txt.match(/(\d+) institutions in [^;]*;\s*(\d+) are listed/), p1 = art && art.querySelector('p');
+      var blurb = p1 ? ((p1.textContent.match(/^.*?[.!?](\s|$)/) || [p1.textContent])[0]).trim() : '';
+      var card = el('button', 'm-pc'); card.type = 'button'; card.setAttribute('data-c', c.id);
+      card.setAttribute('aria-label', 'Open the ' + c.name + ' dossier — ' + c.prov);
+      var photo = $('.cpc-' + c.id + ' > i', cpc);
+      if (photo) { var ph = el('span', 'm-pc-ph cpc-' + c.id); ph.appendChild(photo.cloneNode(false)); card.appendChild(ph); }
+      else if (mapImg) {
+        var mf = el('span', 'm-pc-map'), mi = el('span', 'm-pc-mapin');
+        var im = mapImg.cloneNode(false); im.removeAttribute('alt'); im.setAttribute('aria-hidden', 'true'); im.removeAttribute('loading');
+        mi.appendChild(im); mi.appendChild(el('span', 'm-pc-pin')); mi.lastChild.style.left = c.x + '%'; mi.lastChild.style.top = c.y + '%';
+        mf.appendChild(mi); mf.setAttribute('data-x', c.x); mf.setAttribute('data-y', c.y); card.appendChild(mf); card.classList.add('nophoto');
+      }
+      card.insertAdjacentHTML('beforeend',
+        '<span class="m-pc-n"><b>' + (i < 9 ? '0' : '') + (i + 1) + '</b> / ' + (CI.length < 10 ? '0' : '') + CI.length + '</span>' +
+        '<span class="m-pc-tag">' + esc2(c.prov) + '</span>' +
+        '<span class="m-pc-b"><small>' + esc2(c.prov) + (photo ? '' : '<em>map view</em>') + '</small><strong>' + esc2(c.name) + '</strong>' +
+        '<span class="m-pc-p">' + esc2(blurb) + '</span>' +
+        (m ? '<span class="m-pc-st"><span><b>' + m[1] + '</b>on the DLI list</span><span><b>' + m[2] + '</b>PGWP-eligible</span></span>' : '') +
+        '<span class="m-pc-go">Open dossier <i aria-hidden="true">↑</i></span></span>');
+      deck.appendChild(card);
+    });
+    dhead.parentNode.insertBefore(deck, dhead.nextSibling);
+    deck.parentNode.insertBefore(ddots, deck.nextSibling); ddots.parentNode.insertBefore(cue, ddots.nextSibling);
+    setDot(ddots, 0); trackSwipe(deck, ddots);
+    dsec.classList.add('m-deck-on');
+    deck.addEventListener('click', function (e) {
+      var b = e.target.closest('.m-pc'); if (!b) return;
+      window.__selectCity(b.getAttribute('data-c')); open();
+    });
+    // map close-ups: zoom the real map onto the city (markers come from the same coordinates as the desktop atlas)
+    var fitMaps = function () {
+      $$('.m-pc-map', deck).forEach(function (mf) {
+        var W = mf.clientWidth, H = mf.clientHeight, s = Math.max(W / 560, H / 470), x = +mf.getAttribute('data-x'), y = +mf.getAttribute('data-y');
+        mf.firstChild.style.transform = 'translate(' + (W / 2 - x * 10 * s) + 'px,' + (H * 0.36 - y * 7.6 * s) + 'px) scale(' + s + ')';
+        mf.querySelector('.m-pc-pin').style.transform = 'scale(' + (1 / s) + ')';
+      });
+    };
+    requestAnimationFrame(fitMaps); addEventListener('resize', fitMaps);
+  }
+
+  /* v150 · Tutee AI sits in the bottom bar on phones (as on the Germany page), so it never covers a section */
+  var mbar = $('[data-mbar]'), mbw = mbar && $('.mb-w', mbar), mk = $('.brand-mark');
+  if (mbar && mbw) {
+    var ai = el('button', 'mb-ai'); ai.type = 'button'; ai.setAttribute('aria-label', 'Ask Tutee AI');
+    ai.innerHTML = '<img src="' + (mk ? mk.getAttribute('src') : './assets/img/tc-mark.webp') + '" alt="" width="96" height="96">';
+    ai.addEventListener('click', function () { if (window.TCAskToggle) window.TCAskToggle(); });
+    mbar.insertBefore(ai, mbw);
+  }
+
+  /* v153 · "Canada today" = option A: lead story card (rotates every 7 s) + the wire as one-line headlines, all in one
+   * screen. Tapping a wire line puts that story in the lead card; lines that don't fit are left out (the red band
+   * below still runs every headline). The long source note is replaced by a short one on phones. */
+  var nws = $('#news'), nwire = nws && $('[data-nw-wire]', nws), nlead = nws && $('[data-nw-lead]', nws);
+  if (nws && nwire && nlead) {
+    var srcm = el('p', 'm-nw-src', 'Immigration and study news only: <a href="https://www.canada.ca/en/immigration-refugees-citizenship/news.html" target="_blank" rel="noopener">IRCC news releases</a> and the <a href="https://www.canada.ca/en/news.html" target="_blank" rel="noopener">Government of Canada news centre</a> (incl. <a href="https://www.educanada.ca/" target="_blank" rel="noopener">EduCanada</a>). Stories open on the publisher’s site.');
+    nws.appendChild(srcm);
+    var fitWire = function () {
+      var rows = $$('li', nwire); rows.forEach(function (r) { r.classList.remove('m-gone'); });
+      var grid = nwire.parentNode, room = grid.clientHeight - nlead.offsetHeight - parseFloat(getComputedStyle(grid).rowGap || 0);
+      for (var i = rows.length - 1; i >= 0 && nwire.scrollHeight > room + 1; i--) rows[i].classList.add('m-gone');
+    };
+    var fq = 0, refit = function () { if (!fq) fq = requestAnimationFrame(function () { fq = 0; fitWire(); }); };
+    new MutationObserver(refit).observe(nwire, { childList: true });
+    new MutationObserver(refit).observe(nlead, { childList: true });
+    addEventListener('resize', refit); addEventListener('load', refit); refit();
+    nwire.addEventListener('click', function (e) {
+      var li = e.target.closest('li'); if (!li) return;
+      var go = $('[data-go="' + $$('li', nwire).indexOf(li) + '"]', nlead);
+      if (go) { e.preventDefault(); go.click(); }   // stories 1–5: show in the lead card; others open on canada.ca
+    });
+  }
+
+  /* v154 · Top universities = option C "Map & list": the whole section fits one screen. Study-area chips, the university
+   * map (zoomed onto the campuses, with the All Canada / Ontario–Québec switch), a two-row list that swipes sideways,
+   * and an "Open … profile" button that slides the profile card up as a sheet. */
+  var usec = $('#universities'), uList2 = usec && $('[data-u-list]', usec), uProf = usec && $('[data-profile]', usec), uMap = usec && $('.u-map', usec);
+  if (usec && uList2 && uProf && uMap) {
+    usec.classList.add('m-uc');
+    var uwrap = $('.wrap', usec);
+    var ucue = el('p', 'm-u-cue', '→ Swipe the list for all universities');
+    var uopen = el('button', 'm-u-open', '<span></span><i aria-hidden="true">↑</i>'); uopen.type = 'button';
+    var umore = el('a', 'm-u-more', '<span><b>1,135</b>Search every designated institution</span><i aria-hidden="true">↗</i>'); umore.href = './explore-universities.html';
+    uwrap.appendChild(ucue); uwrap.appendChild(uopen); uwrap.appendChild(umore);
+    // profile card → bottom sheet (same pattern as the city dossier)
+    var uveil = el('div', 'm-veil'); d.body.appendChild(uveil);
+    var ux = el('button', 'm-x', '×'); ux.type = 'button'; ux.setAttribute('aria-label', 'Close the university profile');
+    var ushell = el('div', 'm-sheet u-shell'); ushell.setAttribute('role', 'dialog'); ushell.setAttribute('aria-label', 'University profile');
+    ushell.appendChild(el('span', 'm-grab')); ushell.appendChild(ux); ushell.appendChild(uProf); d.body.appendChild(ushell);
+    var ulast = null;
+    var uOpenSheet = function () { ulast = d.activeElement; ushell.classList.add('m-open'); uveil.classList.add('m-open'); html.classList.add('m-lock'); setTimeout(function () { ux.focus({ preventScroll: true }); }, 50); };
+    var uClose = function () { ushell.classList.remove('m-open'); uveil.classList.remove('m-open'); html.classList.remove('m-lock'); if (ulast && ulast.focus) ulast.focus({ preventScroll: true }); };
+    uopen.addEventListener('click', uOpenSheet); ux.addEventListener('click', uClose); uveil.addEventListener('click', uClose);
+    d.addEventListener('keydown', function (e) { if (e.key === 'Escape' && ushell.classList.contains('m-open')) uClose(); });
+    uProf.addEventListener('click', function (e) { if (e.target.closest('[data-u-enquire]')) uClose(); });
+    var uy0 = null;
+    ushell.addEventListener('touchstart', function (e) { uy0 = ushell.scrollTop <= 0 ? e.touches[0].clientY : null; }, { passive: true });
+    ushell.addEventListener('touchmove', function (e) { if (uy0 !== null && e.touches[0].clientY - uy0 > 70) { uy0 = null; uClose(); } }, { passive: true });
+    var uLabel = function () { var h = $('h3', uProf); uopen.firstChild.textContent = h ? 'Open ' + h.textContent.replace('University of ', 'U of ') + ' profile' : 'Open profile'; };
+    new MutationObserver(uLabel).observe(uProf, { childList: true, subtree: true }); uLabel();
+    // zoom the map onto southern Canada, where every campus is (markers keep their size)
+    var umapEl = $('[data-map=unis]', uMap);
+    var fitU = function () {
+      if (!umapEl) return;
+      var W2 = uMap.clientWidth, H2 = uMap.clientHeight, mw = W2, mh = W2 * .76;
+      var bw = .84 * mw, bh = .34 * mh, s = Math.min(W2 / bw, H2 / bh), cx = .47 * mw, cy = .805 * mh;
+      umapEl.style.width = mw + 'px';
+      umapEl.style.transform = 'translate(' + (W2 / 2 - cx * s) + 'px,' + (H2 / 2 - cy * s) + 'px) scale(' + s + ')';
+      umapEl.style.setProperty('--ms', (1 / s).toFixed(3));
+    };
+    requestAnimationFrame(fitU); addEventListener('resize', fitU); addEventListener('load', fitU);
   }
 
   /* 7A · pathway: one question at a time, then the ticket */

@@ -3950,14 +3950,6 @@ html.m145 .proof-list .pf-t b{font-size:14.5px!important;line-height:1.25!import
 html.m145 .proof-list .pf-s{font-size:12.5px!important}
 html.m145 .proof [data-proof-swipe],html.m145 .proof .pf-cue{display:none!important}
 
-/* --- 4C news: the newest headlines as one short list --- */
-html.m145 .nw .nw-lead,html.m145 .nw .lt{display:none!important}
-html.m145 .nw .nw-grid{display:block!important}
-html.m145 .nw .nw-wire{display:block!important;margin:0!important;max-height:none!important;overflow:visible!important}
-html.m145 .nw .nw-wire li:nth-child(n+6){display:none!important}
-html.m145 .nw .nw-wire li{opacity:1!important;transform:none!important}
-html.m145 .nw .nw-wire a{padding:14px 0!important}
-
 /* --- 5B cities: postcards to swipe, map hidden, dossier slides up --- */
 html.m145 .dests .map-wrap{display:none!important}
 html.m145 .dests .atlas{display:block!important;min-height:0!important}
@@ -4274,3 +4266,187 @@ html.at-footer .tai:not(.open){opacity:1}
   .hx-grid{align-items:start!important}
   .hx-stage{align-self:start!important;margin-top:36px!important;justify-self:end;width:min(100%,calc((100vh - 270px) * 1.25))!important;width:min(100%,calc((100svh - 270px) * 1.25))!important}
 }
+/* ===== v150 phones — Destinations "B · Postcard deck": the whole section fits one screen on every phone ===== */
+@media (max-width:760px){
+  html.m145 #destinations.m-deck-on{padding:0!important;min-height:0}
+  html.m145 #destinations.m-deck-on>.wrap{height:100vh;height:100svh;min-height:560px;display:flex;flex-direction:column;padding:74px 0 88px!important;box-sizing:border-box}
+  html.m145 #destinations.m-deck-on .head{margin:0!important;flex:none;display:block}
+  html.m145 #destinations.m-deck-on .head .lede,html.m145 #destinations.m-deck-on .atlas,html.m145 #destinations.m-deck-on .cpc-h,html.m145 #destinations.m-deck-on .cpc,
+  html.m145 #destinations.m-deck-on .m-chips,html.m145 #destinations.m-deck-on .city-chips,html.m145 #destinations.m-deck-on .sw-cue{display:none!important}
+  html.m145 #destinations.m-deck-on .head h2{margin-top:8px!important;font-size:clamp(25px,3.9svh,32px)!important;line-height:1.08}
+  html.m145 #destinations.m-deck-on .head h2 .ln{display:inline-block}
+  html.m145 #destinations.m-deck-on .head h2 .ln:first-child{margin-right:.25em}
+  html.m145 #destinations.m-deck-on .src{flex:none;margin:6px 0 0!important;font-size:10px!important;line-height:1.35;opacity:.75}
+  .m-deck{flex:1 1 auto;min-height:0;margin:clamp(10px,1.8svh,16px) -20px 0;padding:0 20px;display:flex;gap:10px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-padding:0 20px;scrollbar-width:none;overscroll-behavior-x:contain}
+  .m-deck::-webkit-scrollbar{display:none}
+  .m-pc{position:relative;flex:0 0 calc(100% - 26px);scroll-snap-align:start;border:0;padding:0;margin:0;border-radius:22px;overflow:hidden;background:#0b1631;color:#fff;text-align:left;display:flex;flex-direction:column;justify-content:flex-end;box-shadow:0 20px 40px -24px rgba(0,0,0,.8),inset 0 0 0 1px var(--line-l);font:inherit;cursor:pointer}
+  .m-pc::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(6,12,26,.35) 0%,rgba(6,12,26,0) 26%,rgba(6,12,26,.2) 48%,rgba(6,12,26,.93) 100%);pointer-events:none}
+  .m-pc-ph,.m-pc-map{position:absolute;inset:0;overflow:hidden}
+  .m-pc-ph i{position:absolute;inset:0;background-size:cover;background-position:center;transform:none!important;animation:none!important}
+  .m-pc-map{background:radial-gradient(90% 70% at 50% 35%,rgba(22,40,74,.7),transparent),#0b1631}
+  .m-pc-mapin{position:absolute;left:0;top:0;width:1000px;height:760px;transform-origin:0 0}
+  .m-pc-mapin img{position:absolute;inset:0;width:100%;height:100%;opacity:.95}
+  .m-pc-pin{position:absolute;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:var(--crimson-l);box-shadow:0 0 0 6px rgba(224,86,107,.28),0 0 22px rgba(224,86,107,.85)}
+  .m-pc-n{position:absolute;z-index:2;left:14px;top:14px;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.92);color:#4d5a6b;font:700 11px/1 var(--sans);letter-spacing:.1em}
+  .m-pc-n b{color:#c8233b}
+  .m-pc-tag{position:absolute;z-index:2;right:14px;top:14px;padding:6px 10px;border-radius:999px;background:rgba(10,19,37,.6);font:700 9.5px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--ice)}
+  .m-pc-b{position:relative;z-index:2;display:block;padding:16px}
+  .m-pc-b small{display:block;font:700 10px var(--sans);letter-spacing:.22em;text-transform:uppercase;color:#cfe6ef}
+  .m-pc-b small em{margin-left:8px;font:600 9.5px var(--sans);letter-spacing:.04em;text-transform:none;color:rgba(214,232,241,.6)}
+  .m-pc-b strong{display:block;margin:4px 0 6px;font:400 clamp(32px,5.4svh,44px)/1 var(--serif);letter-spacing:-.01em}
+  .m-pc-p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13px;line-height:1.45;color:#e2e9f0}
+  .m-pc-st{display:flex;gap:18px;margin-top:10px}
+  .m-pc-st>span{display:block;font-size:10.5px;color:#cbd6e2}
+  .m-pc-st b{display:block;font:400 clamp(20px,3.2svh,26px)/1.05 var(--serif);color:#fff}
+  .m-pc-go{margin-top:12px;display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 6px 0 16px;border-radius:999px;background:#fff;color:#0d1a33;font:800 11px/1 var(--sans);letter-spacing:.1em;text-transform:uppercase}
+  .m-pc-go i{width:28px;height:28px;border-radius:50%;background:#c8233b;color:#fff;display:grid;place-items:center;font-style:normal}
+  .m-deck-dots{flex:none;display:flex;justify-content:center;gap:6px;margin:clamp(8px,1.4svh,12px) 0 0}
+  .m-deck-cue{flex:none;margin:6px 0 0;text-align:center;font:700 9.5px/1 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:rgba(214,232,241,.55)}
+  /* Tutee AI in the bottom bar (Germany page), floating button hidden on phones */
+  .tai-fab,.tai-tip{display:none!important}
+  .mbar .mb-ai{flex:none;width:44px;height:44px;border-radius:50%;border:0;padding:0;display:grid;place-items:center;background:#fff;box-shadow:0 0 0 2px rgba(120,230,215,.55),0 0 14px 1px rgba(64,210,190,.35);cursor:pointer}
+  .mbar .mb-ai img{width:80%;height:80%;object-fit:contain;display:block}
+}
+@media (max-width:760px) and (max-height:700px){
+  .m-pc-p{-webkit-line-clamp:1}
+  .m-pc-b{padding:12px 14px}
+  .m-pc-go{height:36px;margin-top:8px}
+  html.m145 #destinations.m-deck-on .src{display:none}
+}
+@media (max-width:760px) and (prefers-reduced-motion:reduce){.m-deck{scroll-behavior:auto}}
+@media (max-width:760px){.mbar .mb-q,.mbar .mb-c{min-width:0;padding:0 8px;font-size:10px;letter-spacing:.06em}.mbar .mb-q svg{flex:none}}
+/* v152 phones — Destinations deck: each postcard centred with an equal peek of its neighbours, the city line never cut,
+   and less empty space above the heading */
+@media (max-width:760px){
+  html.m145 #destinations.m-deck-on>.wrap{padding:66px 0 86px!important}
+  .m-deck{padding:0 22px!important;scroll-padding:0 22px!important;gap:8px!important;scroll-snap-type:x mandatory}
+  .m-pc{flex:0 0 calc(100% - 44px)!important;scroll-snap-align:center!important}
+  .m-pc-p{-webkit-line-clamp:2!important}
+  .m-pc-b{padding:14px 16px 16px!important}
+}
+@media (max-width:760px) and (max-height:700px){
+  .m-pc-b strong{font-size:32px!important;margin:2px 0 4px!important}
+  .m-pc-p{font-size:12.5px!important;line-height:1.4!important}
+  .m-pc-st{margin-top:6px!important}
+  .m-pc-st b{font-size:20px!important}
+  .m-pc-go{height:34px!important;margin-top:8px!important}
+}
+@media (max-width:760px){.m-pc{flex:0 0 calc(100vw - 52px)!important}}
+@media (max-width:760px) and (min-height:701px){.m-pc-p{-webkit-line-clamp:3!important}}
+
+/* ===== v153 phones — "Canada today" = option A "Lead story & wire": the whole section fits one screen ===== */
+@media (max-width:760px){
+  html.m145 #news{display:flex!important;flex-direction:column;height:100vh;height:100svh;min-height:560px;padding:66px 0 86px!important;box-sizing:border-box;overflow:hidden}
+  html.m145 #news>.wrap{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+  html.m145 #news .nw-head{display:block!important;margin:0!important;flex:none}
+  html.m145 #news .nw-kick{margin:0!important}
+  html.m145 #news .nw-title{margin:8px 0 0!important;font-size:clamp(25px,3.9svh,32px)!important;line-height:1.1!important}
+  html.m145 #news .nw-meta{display:flex!important;flex-wrap:wrap;align-items:baseline;gap:2px 10px;margin:clamp(6px,1.2svh,10px) 0 0!important;text-align:left!important}
+  html.m145 #news .nw-clock{margin:0!important}
+  html.m145 #news .nw-clock b{font-size:clamp(20px,3.2svh,26px)!important}
+  html.m145 #news .nw-upd{margin:0!important;font-size:11.5px!important}
+  html.m145 #news .nw-filter{display:none!important}
+  html.m145 #news .nw-grid{flex:1 1 auto;min-height:0;display:flex!important;flex-direction:column;gap:clamp(8px,1.4svh,12px);margin:clamp(10px,1.8svh,16px) 0 clamp(10px,1.6svh,14px)!important}
+  html.m145 #news .nw-lead{display:block!important;flex:none;min-height:0!important;height:auto!important;padding:clamp(14px,2.1svh,20px) 16px!important;border-radius:20px!important}
+  html.m145 #news .nw-lead-in{min-height:0!important}
+  html.m145 #news .nw-lead h3{margin:clamp(8px,1.3svh,12px) 0 clamp(10px,1.6svh,14px)!important;font-size:clamp(19px,2.9svh,24px)!important;line-height:1.2!important;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  html.m145 #news .nw-lead-top{flex-wrap:wrap;gap:6px 8px!important}
+  html.m145 #news .nw-read{margin:0!important}
+  html.m145 #news .nw-lead .nw-dots{margin:12px 0 0!important}
+  html.m145 #news .nw-wire{flex:0 1 auto;min-height:0;display:block!important;margin:0!important;max-height:none!important;overflow:hidden!important;border-radius:16px}
+  html.m145 #news .nw-wire li{opacity:1!important;transform:none!important}
+  html.m145 #news .nw-wire li.m-gone{display:none!important}
+  html.m145 #news .nw-wire a{padding:clamp(9px,1.4svh,12px) 14px!important;align-items:baseline}
+  html.m145 #news .nw-wire time{flex:none;width:44px}
+  html.m145 #news .nw-wire .nw-w-b b{display:-webkit-box!important;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;font-size:13px!important;line-height:1.35!important}
+  html.m145 #news .nw-wire .nw-w-b small{display:none!important}
+  html.m145 #news .lt{display:block!important;position:relative!important;flex:none;height:clamp(34px,5svh,40px)!important;margin:0!important}
+  html.m145 #news .lt .nw-crawl-track span{font-size:12.5px!important}
+  html.m145 #news .nw-src{display:none!important}
+  html.m145 #news .m-nw-src{flex:none;margin:8px auto 0;width:var(--wrap);font-size:10px;line-height:1.4;color:rgba(214,232,241,.5)}
+  html.m145 #news .m-nw-src a{color:rgba(214,232,241,.72);text-decoration:underline;text-underline-offset:2px}
+}
+@media (max-width:760px) and (max-height:700px){
+  html.m145 #news .nw-lead h3{-webkit-line-clamp:2}
+  html.m145 #news .nw-lead .nw-dots{margin-top:8px!important}
+}
+@media (max-width:760px){
+  html.m145 #news .nw-lead-in{padding:0!important;min-height:0!important}
+  html.m145 #news .nw-lead h3{display:-webkit-box!important;padding:0!important;text-wrap:pretty}
+  html.m145 #news .nw-lead-top{gap:6px 8px!important}
+  html.m145 #news .nw-read{padding:9px 16px!important;font-size:11px!important}
+}
+@media (max-width:760px) and (max-height:700px){
+  html.m145 #news .nw-title{font-size:24px!important}
+  html.m145 #news .nw-lead{padding:12px 14px!important}
+  html.m145 #news .nw-lead-top{flex-wrap:nowrap!important;white-space:nowrap;overflow:hidden}
+  html.m145 #news .nw-lead-top .nw-chip{font-size:9px!important;padding:4px 8px!important}
+  html.m145 #news .nw-lead h3{font-size:18px!important;margin:8px 0 10px!important}
+  html.m145 #news .nw-read{padding:7px 14px!important}
+  html.m145 #news .nw-lead .nw-dots{margin-top:8px!important}
+  html.m145 #news .nw-grid{gap:8px!important;margin:10px 0!important}
+  html.m145 #news .nw-wire a{padding:8px 12px!important}
+}
+@media (max-width:760px) and (max-height:600px){
+  html.m145 #news .nw-lead .nw-dots{display:none!important}
+  html.m145 #news .nw-upd{display:none!important}
+}
+
+/* ===== v154 phones — Top universities = option C "Map & list": the whole section fits one screen ===== */
+@media (max-width:760px){
+  html.m145 #universities.m-uc{padding:0!important}
+  html.m145 #universities.m-uc>.wrap{height:100vh;height:100svh;min-height:560px;display:flex;flex-direction:column;padding:72px 0 86px!important;box-sizing:border-box;overflow:hidden}
+  html.m145 #universities.m-uc .head{display:block!important;margin:0!important;flex:none;order:0}
+  html.m145 #universities.m-uc .head>.rv.d1,html.m145 #universities.m-uc .u-search>.field,html.m145 #universities.m-uc .u-search label.sr-only,
+  html.m145 #universities.m-uc .u-swipe,html.m145 #universities.m-uc .dir-cta,html.m145 #universities.m-uc .mini-cta,
+  html.m145 #universities.m-uc [data-u-level],html.m145 #universities.m-uc label[for=u-level]{display:none!important}
+  html.m145 #universities.m-uc .head h2{margin-top:8px!important;font-size:clamp(24px,3.8svh,30px)!important;line-height:1.1!important}
+  html.m145 #universities.m-uc .head h2 .ln{display:inline-block}
+  html.m145 #universities.m-uc .head h2 .ln:first-child{margin-right:.25em}
+  html.m145 #universities.m-uc .uni-grid,html.m145 #universities.m-uc .uni-grid>div.rv,html.m145 #universities.m-uc .u-search,html.m145 #universities.m-uc .u-stage{display:contents!important}
+  html.m145 #universities.m-uc [data-u-areas]{order:1;flex:none;margin:clamp(8px,1.4svh,12px) -20px 0!important;padding:2px 20px!important;flex-wrap:nowrap!important;overflow-x:auto!important;scrollbar-width:none}
+  html.m145 #universities.m-uc [data-u-areas]::-webkit-scrollbar{display:none}
+  html.m145 #universities.m-uc [data-u-areas] .chip{flex:none;min-height:0!important;height:clamp(32px,4.6svh,36px)!important;padding:0 13px!important;font-size:12.5px!important}
+  html.m145 #universities.m-uc .sw-cue{display:none!important}
+  html.m145 #universities.m-uc .u-map{order:2;flex:1 1 auto;min-height:150px;margin-top:clamp(8px,1.4svh,12px)!important;padding:0!important;position:relative;overflow:hidden;border-radius:18px!important;background:radial-gradient(90% 90% at 50% 30%,rgba(22,40,74,.6),rgba(10,19,37,0)),#0b1631!important}
+  html.m145 #universities.m-uc .u-map .map-tools{position:absolute!important;z-index:5;left:8px;top:8px;margin:0!important}
+  html.m145 #universities.m-uc .u-map .seg button{padding:6px 10px!important;font-size:10.5px!important}
+  html.m145 #universities.m-uc [data-map=unis]{position:absolute!important;left:0;top:0;transform-origin:0 0;border-radius:0!important;overflow:visible!important}
+  html.m145 #universities.m-uc [data-map=unis] .mk{scale:var(--ms,1)}
+  html.m145 #universities.m-uc .u-search>div[style]{order:3;flex:none;margin-top:6px}
+  html.m145 #universities.m-uc [data-u-count]{font-size:10.5px!important;font-weight:600}
+  html.m145 #universities.m-uc .u-list{order:4;flex:none;display:grid!important;grid-template-rows:repeat(2,clamp(42px,6svh,46px));grid-auto-flow:column;grid-auto-columns:calc(50% - 3px);gap:6px;overflow-x:auto!important;overflow-y:hidden!important;max-height:none!important;border:0!important;margin:6px -20px 0!important;padding:0 20px!important;scroll-padding:0 20px;scroll-snap-type:x proximity;scrollbar-width:none}
+  html.m145 #universities.m-uc .u-list>li{margin:0!important;min-width:0;width:auto!important;flex:none!important;scroll-snap-align:start;border:0!important}
+  html.m145 #universities.m-uc .u-list button{height:100%!important;min-height:0!important;width:100%;padding:0 10px!important;border-radius:12px!important;background:#fff!important;box-shadow:inset 0 0 0 1px rgba(13,26,51,.12)!important;display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:flex-start!important;gap:1px!important;text-align:left;color:#0d1a33!important}
+  html.m145 #universities.m-uc .u-list button b{display:block;max-width:100%;font:500 12.5px/1.2 var(--serif)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  html.m145 #universities.m-uc .u-list button small{font:600 10px var(--sans)!important;color:#6b7685!important;margin:0!important}
+  html.m145 #universities.m-uc .u-list button .yr{display:none!important}
+  html.m145 #universities.m-uc .u-list button[aria-pressed=true]{background:#0d1a33!important;box-shadow:none!important;color:#fff!important}
+  html.m145 #universities.m-uc .u-list button[aria-pressed=true] small{color:#c8a45a!important}
+  .m-u-cue{order:5;flex:none;margin:6px 0 0;font:700 9.5px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:#b3203a}
+  .m-u-open{order:6;flex:none;margin-top:clamp(8px,1.2svh,10px);height:clamp(40px,5.6svh,44px);border:0;border-radius:999px;background:#0d1a33;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 6px 0 16px;font:800 10.5px/1 var(--sans);letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
+  .m-u-open span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .m-u-open i{flex:none;width:30px;height:30px;border-radius:50%;background:#b3203a;display:grid;place-items:center;font-style:normal}
+  .m-u-more{order:7;flex:none;margin-top:clamp(8px,1.2svh,10px);display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border-radius:14px;background:#fff;box-shadow:0 0 0 1px rgba(13,26,51,.1);font:600 12px var(--sans);color:#0d1a33;text-decoration:none}
+  .m-u-more b{font:400 20px/1 var(--serif);color:#b3203a;margin-right:8px}
+  .m-u-more i{flex:none;width:28px;height:28px;border-radius:50%;background:#0d1a33;color:#fff;display:grid;place-items:center;font-style:normal}
+  .u-shell .profile{margin:0!important;opacity:1!important;transform:none!important}
+}
+@media (max-width:760px) and (max-height:760px){.m-u-more{display:none!important}}
+@media (max-width:760px){html.m145 .u-shell{background:#0f1d3a;color:#f3eee4}html.m145 .u-shell .profile{position:static!important;max-height:none!important;box-shadow:none!important;border-radius:16px!important;visibility:visible!important}}
+@media (max-width:760px) and (max-height:620px){
+  html.m145 #universities.m-uc .u-map{min-height:110px}
+  .m-u-cue{display:none!important}
+  html.m145 #universities.m-uc .u-list{grid-template-rows:repeat(2,40px)}
+  html.m145 #universities.m-uc .head h2{font-size:22px!important}
+}
+@media (max-width:760px) and (max-height:620px){
+  html.m145 #universities.m-uc>.wrap{padding-top:64px!important}
+  html.m145 #universities.m-uc .u-map{min-height:92px}
+}
+@media (max-width:760px){
+  html.m145 #universities.m-uc .u-search>div[style]>*:not([data-u-count]){display:none!important}
+  html.m145 #universities.m-uc .head h2{font-size:clamp(22px,min(6.6vw,3.8svh),30px)!important}
+  html.m145 #universities.m-uc .u-list button b,html.m145 #universities.m-uc .u-list button small{width:100%;text-align:left!important}
+}
+@media (max-width:760px){html.m145 #universities.m-uc .u-list button small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;display:block}}
