@@ -1,10 +1,10 @@
 /* Phone layouts (v145) — the designs picked from the "Canada phone layouts" options page:
  *   1B hero full-screen photo · 2B trust 2×2 · 4C → v153 news lead story + wire (one screen) · 5B city postcards + slide-up dossier
  *   5B → v150 postcard deck (one screen) · 6A → v154 universities map & list (one screen) · 7A pathway one question at a time · 8A callback (tighter)
- *   9C admissions two tabs · 10B journey swipe cards · 11A work figures (unchanged) · 13B permit vertical steps
+ *   9C → v158 admissions two swipe cards (one screen) · 10B → v160 journey stepper & detail · 11A work figures (unchanged) · 13B permit vertical steps
  *   14B careers swipe cards · 15A family accordion · 16A seasons (unchanged) · 17A FAQ chat first
  *   18C one review with arrows · 20A card first (unchanged) · footer: Germany design (v146)
- * Sections 3, 12 and 19 keep their earlier design. Phones only (≤760px); tablet and desktop are untouched.
+ * Sections 3 and 19 keep their earlier design; 12 (scholarships) → v160 roman-numeral tabs. Phones only (≤760px); tablet and desktop are untouched.
  * Styles: the "v145 phones" block at the end of royal.css. */
 (function () {
   'use strict';
@@ -214,20 +214,68 @@
     go(0);
   }
 
-  /* 9C · admissions: two tabs — "What they ask" | "When to start" */
-  var ag = $('.adm-grid');
-  if (ag) {
-    var seg = el('div', 'm-seg'); seg.setAttribute('role', 'tablist'); seg.setAttribute('aria-label', 'Admissions');
-    seg.innerHTML = '<button type="button" role="tab" aria-selected="true" data-p="req">What they ask</button><button type="button" role="tab" aria-selected="false" data-p="plan">When to start</button>';
-    ag.parentNode.insertBefore(seg, ag);
-    var show = function (p) { ag.setAttribute('data-m-p', p); $$('button', seg).forEach(function (b) { b.setAttribute('aria-selected', b.getAttribute('data-p') === p); }); };
-    seg.addEventListener('click', function (e) { var b = e.target.closest('[data-p]'); if (b) show(b.getAttribute('data-p')); });
-    show('req');
+  /* v158 · Admissions = option B "Two swipe cards": "What they ask" and "When to start" side by side, one screen */
+  var ag = $('.adm-grid'), adm = $('#admissions');
+  if (ag && adm) {
+    adm.classList.add('m-adm');
+    var areq = $('.adm-req', ag), aplan = $('.adm-plan', ag);
+    areq.insertBefore(el('p', 'm-adm-lbl', 'What they ask <span>1 / 2</span>'), areq.firstChild);
+    aplan.insertBefore(el('p', 'm-adm-lbl', 'When to start <span>2 / 2</span>'), aplan.firstChild);
+    [areq, aplan].forEach(function (c) { var sp = el('div', 'm-adm-sp'); var btn = $('.btn', c); if (btn) c.insertBefore(sp, btn.closest('.adm-ask') || btn); });
+    var adots = el('div', 'm-dots m-adm-dots', '<i class="on" data-to="0"></i><i data-to="1"></i>');
+    var aflag = el('p', 'm-adm-flag', '<b>General guidance.</b> Requirements are set by each institution and change by intake.');
+    ag.parentNode.insertBefore(adots, ag.nextSibling); adots.parentNode.insertBefore(aflag, adots.nextSibling);
+    var aAt = function () { var w = areq.offsetWidth + 10; return Math.round(ag.scrollLeft / w); };
+    ag.addEventListener('scroll', function () { var i = aAt(); $$('i', adots).forEach(function (x, k) { x.classList.toggle('on', k === i); }); }, { passive: true });
+    adots.addEventListener('click', function (e) { var t = e.target.closest('[data-to]'); if (t) ag.scrollTo({ left: +t.getAttribute('data-to') * (areq.offsetWidth + 10), behavior: reduce ? 'auto' : 'smooth' }); });
   }
 
-  /* 10B · journey: swipe step cards with dots */
-  var jr = $('[data-jr]');
-  if (jr) { var jd = dots(el('div', 'm-dots m-jd'), $$('.jr-step', jr).length); jr.parentNode.insertBefore(jd, jr.nextSibling); setDot(jd, 0); trackSwipe(jr, jd); }
+  /* v160 · Journey = option B "Stepper & detail": the eight stages as numbered dots on a line (finished ones lit),
+   * one stage explained in the card below, ← → to move. One screen. */
+  var jr = $('[data-jr]'), jsec = $('#journey');
+  if (jr && jsec) {
+    jsec.classList.add('m-jrB');
+    var jsteps = $$('.jr-step', jr), jn = jsteps.length, jat = 0;
+    var jbar = el('div', 'm-jstp'), jfill = el('span', 'm-jfill'); jbar.appendChild(jfill);
+    jsteps.forEach(function (li, i) { var b = el('button', '', $('.n', li).textContent); b.type = 'button'; b.setAttribute('data-j', i); b.setAttribute('aria-label', 'Stage ' + (i + 1) + ': ' + $('h3', li).textContent); jbar.appendChild(b); });
+    var jends = el('div', 'm-jends', '<span>First call</span><span>First snowfall</span>');
+    var jcard = el('article', 'm-jcard'); jcard.setAttribute('aria-live', 'polite');
+    var jnav = el('div', 'm-jnav', '<small></small><span><button type="button" data-jb="-1" aria-label="Previous stage">←</button><button type="button" class="nx" data-jb="1" aria-label="Next stage">→</button></span>');
+    var jwrap = jr.parentNode; jwrap.insertBefore(jbar, jr); jwrap.insertBefore(jends, jr); jwrap.insertBefore(jcard, jr); jwrap.insertBefore(jnav, jr);
+    var jshow = function (i) {
+      jat = Math.max(0, Math.min(jn - 1, i)); var li = jsteps[jat];
+      jcard.innerHTML = '<span class="m-jbig" aria-hidden="true">' + $('.n', li).textContent + '</span><span class="m-jof">Stage ' + $('.n', li).textContent + ' of 0' + jn + '</span><h3>' + $('h3', li).innerHTML + '</h3><p>' + $('p', li).innerHTML + '</p><div class="m-jsp"></div>' + $('.jr-tags', li).outerHTML;
+      $$('button', jbar).forEach(function (b, k) { b.className = k < jat ? 'done' : (k === jat ? 'on' : ''); b.setAttribute('aria-current', k === jat ? 'step' : 'false'); });
+      jfill.style.width = 'calc((100% - 30px) * ' + (jat / (jn - 1)) + ')';
+      $('small', jnav).textContent = jat < jn - 1 ? 'Next: ' + $('h3', jsteps[jat + 1]).textContent : 'Your new chapter begins';
+      $('[data-jb="-1"]', jnav).disabled = jat === 0; $('[data-jb="1"]', jnav).disabled = jat === jn - 1;
+    };
+    jbar.addEventListener('click', function (e) { var b = e.target.closest('[data-j]'); if (b) jshow(+b.getAttribute('data-j')); });
+    jnav.addEventListener('click', function (e) { var b = e.target.closest('[data-jb]'); if (b) jshow(jat + +b.getAttribute('data-jb')); });
+    var jx = null; jcard.addEventListener('touchstart', function (e) { jx = e.touches[0].clientX; }, { passive: true });
+    jcard.addEventListener('touchend', function (e) { if (jx === null) return; var dx = e.changedTouches[0].clientX - jx; jx = null; if (Math.abs(dx) > 50) jshow(jat + (dx < 0 ? 1 : -1)); }, { passive: true });
+    jshow(0);
+  }
+
+  /* v160 · Scholarships = option C "Roman-numeral tabs": tabs i–v, the chosen funding source shown in full in one
+   * card (its own scroll if long), tuition note and the Compare button below. One screen. */
+  var lad = $('[data-ladder]'), ssec = $('#scholarships');
+  if (lad && ssec) {
+    ssec.classList.add('m-schC');
+    var rungs = $$('.rung', lad);
+    var stabs = el('div', 'm-stabs'); stabs.setAttribute('role', 'tablist'); stabs.setAttribute('aria-label', 'Funding sources');
+    rungs.forEach(function (r, i) { var b = el('button', '', $('.rn', r).textContent); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('data-s', i); b.setAttribute('aria-label', $('.rt', r).textContent); stabs.appendChild(b); });
+    lad.parentNode.insertBefore(stabs, lad);
+    var tnote = el('p', 'm-tuit', '<b>Indicative international tuition</b> C$18,000–C$45,000+ a year. We don’t publish award amounts — they change every intake.');
+    var fs = $('.fund-strip', ssec); if (fs) fs.parentNode.insertBefore(tnote, fs);
+    var sshow = function (i) {
+      rungs.forEach(function (r, k) { var on = k === i; r.classList.toggle('m-on', on); r.classList.toggle('open', on); var b = $('button', r); if (b) b.setAttribute('aria-expanded', on); });
+      $$('button', stabs).forEach(function (b, k) { b.setAttribute('aria-selected', k === i); });
+      var rb = $('.rb', rungs[i]); if (rb) rb.scrollTop = 0;
+    };
+    stabs.addEventListener('click', function (e) { var b = e.target.closest('[data-s]'); if (b) sshow(+b.getAttribute('data-s')); });
+    sshow(0);
+  }
 
   /* 13B · permit: the six steps as a vertical list (the same text the stepper shows) */
   var stp = $('[data-stepper]'), plist = $('[data-seo-permit]');
