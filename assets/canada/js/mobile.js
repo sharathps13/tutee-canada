@@ -179,8 +179,11 @@
       if (!umapEl) return;
       var W2 = uMap.clientWidth, H2 = uMap.clientHeight, mw = W2, mh = W2 * .76;
       var bw = .84 * mw, bh = .34 * mh, s = Math.min(W2 / bw, H2 / bh), cx = .47 * mw, cy = .805 * mh;
+      // a tall box: zoom in until the map fills it top to bottom, as long as every campus (Vancouver → Halifax) stays in view
+      if (mh * s < H2) s = Math.min(H2 / mh, (W2 - 28) / (.73 * mw));
+      var tx = W2 / 2 - .485 * mw * s, ty = Math.min(0, Math.max(H2 - mh * s, H2 / 2 - cy * s));
       umapEl.style.width = mw + 'px';
-      umapEl.style.transform = 'translate(' + (W2 / 2 - cx * s) + 'px,' + (H2 / 2 - cy * s) + 'px) scale(' + s + ')';
+      umapEl.style.transform = 'translate(' + tx + 'px,' + ty + 'px) scale(' + s + ')';
       umapEl.style.setProperty('--ms', (1 / s).toFixed(3));
     };
     requestAnimationFrame(fitU); addEventListener('resize', fitU); addEventListener('load', fitU);
