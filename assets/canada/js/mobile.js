@@ -2,7 +2,7 @@
  *   1B hero full-screen photo · 2B trust 2×2 · 4C → v153 news lead story + wire (one screen) · 5B city postcards + slide-up dossier
  *   5B → v150 postcard deck (one screen) · 6A → v154 universities map & list (one screen) · 7A pathway one question at a time · 8A callback (tighter)
  *   9C → v158 admissions two swipe cards (one screen) · 10B → v160 journey stepper & detail · 11A work figures (unchanged) · 13B → v161 permit numbered steps & card
- *   14B → v161 careers stage list · 15A → v161 family topic tabs · 16A seasons (unchanged) · 17A FAQ chat first
+ *   14B → v161 careers stage list · 15A → v161 family topic tabs · 16A seasons → v162 season panel & topic sheet · 17A FAQ chat first
  *   18C one review with arrows · 20A card first (unchanged) · footer: Germany design (v146)
  * Sections 3 and 19 keep their earlier design; 12 (scholarships) → v160 roman-numeral tabs. Phones only (≤760px); tablet and desktop are untouched.
  * Styles: the "v145 phones" block at the end of royal.css. */
@@ -350,6 +350,47 @@
       };
       ftabs.addEventListener('click', function (e) { var b = e.target.closest('[data-f]'); if (b) fshow(+b.getAttribute('data-f')); });
       fshow(0);
+    }
+  }
+
+  /* v162 · Life in Canada = option C "Season panel & topic sheet": the seasons photo panel fills the screen under the
+   * heading (tabs on the photo, still rotating every 3 s until tapped); five round topic buttons under it open the
+   * topic as a bottom sheet (same pattern as the city dossier), with ← → between topics. One screen. */
+  var lsec = $('#life'), lsb = $('[data-seasons]'), ltl = $('[data-topics]'), ltc = $('[data-topic-card]');
+  if (lsec && lsb && ltl && ltc) {
+    var ltb = $$('[role=tab]', ltl);
+    if (ltb.length) {
+      lsec.classList.add('m-lfC');
+      var lshort = { 'Accommodation': 'Housing', 'Public transit': 'Transit', 'Campus life': 'Campus', 'Budgeting': 'Budget', 'Community': 'Community' };
+      var ltop = ltb.map(function (b) { b.click(); var im = $('img', ltc); return { k: b.textContent, html: ltc.innerHTML, src: im ? im.getAttribute('src') : '', srcset: im ? im.getAttribute('srcset') : '' }; });
+      ltb[0].click();
+      var lg = el('div', 'm-ltg', '<p>Student life · tap a topic</p><div></div>'), lgr = $('div', lg);
+      ltop.forEach(function (t, i) {
+        var b = el('button', '', (t.src ? '<img src="' + t.src + '"' + (t.srcset ? ' srcset="' + t.srcset + '" sizes="44px"' : '') + ' alt="" loading="lazy" decoding="async">' : '') + '<span>' + (lshort[t.k] || t.k) + '</span>');
+        b.type = 'button'; b.setAttribute('data-lt', i); b.setAttribute('aria-label', t.k); lgr.appendChild(b);
+      });
+      lsb.parentNode.insertBefore(lg, lsb.nextSibling);
+      var lveil = el('div', 'm-veil'); d.body.appendChild(lveil);
+      var lx = el('button', 'm-x', '×'); lx.type = 'button'; lx.setAttribute('aria-label', 'Close');
+      var lbody = el('div', 'm-lbody');
+      var lshell = el('div', 'm-sheet l-shell'); lshell.setAttribute('role', 'dialog'); lshell.setAttribute('aria-label', 'Student life in Canada');
+      lshell.appendChild(el('span', 'm-grab')); lshell.appendChild(lx); lshell.appendChild(lbody); d.body.appendChild(lshell);
+      var lat = 0, llast = null, ln = ltop.length;
+      var lfill = function (i) {
+        lat = (i + ln) % ln; var t = ltop[lat];
+        lbody.innerHTML = '<div class="topic-card m-lcard">' + t.html + '</div><h3>' + t.k + '</h3><div class="m-lnav"><button type="button" data-lb="-1">← ' + ltop[(lat + ln - 1) % ln].k + '</button><button type="button" data-lb="1">' + ltop[(lat + 1) % ln].k + ' →</button></div>';
+        var h = $('h3', lbody), txt = $('.topic-txt', lbody); if (txt) txt.parentNode.insertBefore(h, txt);
+        lshell.scrollTop = 0;
+      };
+      var lOpen = function (i) { llast = d.activeElement; lfill(i); lshell.classList.add('m-open'); lveil.classList.add('m-open'); html.classList.add('m-lock'); setTimeout(function () { lx.focus({ preventScroll: true }); }, 50); };
+      var lClose = function () { lshell.classList.remove('m-open'); lveil.classList.remove('m-open'); html.classList.remove('m-lock'); if (llast && llast.focus) llast.focus({ preventScroll: true }); };
+      lgr.addEventListener('click', function (e) { var b = e.target.closest('[data-lt]'); if (b) lOpen(+b.getAttribute('data-lt')); });
+      lbody.addEventListener('click', function (e) { var b = e.target.closest('[data-lb]'); if (b) lfill(lat + +b.getAttribute('data-lb')); });
+      lx.addEventListener('click', lClose); lveil.addEventListener('click', lClose);
+      d.addEventListener('keydown', function (e) { if (e.key === 'Escape' && lshell.classList.contains('m-open')) lClose(); });
+      var ly0 = null;
+      lshell.addEventListener('touchstart', function (e) { ly0 = lshell.scrollTop <= 0 ? e.touches[0].clientY : null; }, { passive: true });
+      lshell.addEventListener('touchmove', function (e) { if (ly0 !== null && e.touches[0].clientY - ly0 > 70) { ly0 = null; lClose(); } }, { passive: true });
     }
   }
 
