@@ -1,8 +1,8 @@
 /* Phone layouts (v145) — the designs picked from the "Canada phone layouts" options page:
  *   1B hero full-screen photo · 2B trust 2×2 · 4C → v153 news lead story + wire (one screen) · 5B city postcards + slide-up dossier
  *   5B → v150 postcard deck (one screen) · 6A → v154 universities map & list (one screen) · 7A pathway one question at a time · 8A callback (tighter)
- *   9C → v158 admissions two swipe cards (one screen) · 10B → v160 journey stepper & detail · 11A work figures (unchanged) · 13B permit vertical steps
- *   14B careers swipe cards · 15A family accordion · 16A seasons (unchanged) · 17A FAQ chat first
+ *   9C → v158 admissions two swipe cards (one screen) · 10B → v160 journey stepper & detail · 11A work figures (unchanged) · 13B → v161 permit numbered steps & card
+ *   14B → v161 careers stage list · 15A → v161 family topic tabs · 16A seasons (unchanged) · 17A FAQ chat first
  *   18C one review with arrows · 20A card first (unchanged) · footer: Germany design (v146)
  * Sections 3 and 19 keep their earlier design; 12 (scholarships) → v160 roman-numeral tabs. Phones only (≤760px); tablet and desktop are untouched.
  * Styles: the "v145 phones" block at the end of royal.css. */
@@ -277,34 +277,81 @@
     sshow(0);
   }
 
-  /* 13B · permit: the six steps as a vertical list (the same text the stepper shows) */
-  var stp = $('[data-stepper]'), plist = $('[data-seo-permit]');
-  if (stp && plist) { plist.classList.add('m-permit'); stp.parentNode.insertBefore(plist, stp); }
-
-  /* 14B · careers: each stage on its own swipe card */
-  var cr = $('[data-cr]');
-  if (cr) {
-    var tabs = $$('[data-cr-i]', cr), panel = $('[data-cr-panel]', cr), row = el('div', 'm-crsw');
-    tabs.forEach(function (t, i) {
-      t.click();
-      var c = el('article', 'm-crc', '<span class="m-crn">' + (i + 1) + '</span><small>' + (t.querySelector('small') || {}).textContent + '</small><h3>' + (t.querySelector('b') || {}).textContent + '</h3>' + panel.innerHTML);
-      row.appendChild(c);
+  /* v161 · Permit = option A "Numbered steps & card": buttons 1–6 (finished ones tinted), the chosen step's summary,
+   * checklist and official source in one card (its own scroll if long), ← → and the "Review" button. One screen. */
+  var psec = $('#permit'), plist = $('[data-seo-permit]');
+  if (psec && plist) {
+    psec.classList.add('m-pmA');
+    var psteps = $$(':scope>li', plist).map(function (li) {
+      var h = $('h4', li).textContent, m = h.match(/^(\d+)\s*·\s*(.*?)\s*—\s*(.*)$/) || [0, '', h, h], a = $('a', li);
+      return { n: m[1], short: m[2], title: m[3], p: $('p', li).innerHTML, li: $$('ul li', li).map(function (x) { return x.innerHTML; }),
+        src: a ? '<a class="m-psrc" href="' + a.getAttribute('href') + '" target="_blank" rel="noopener">Official source: ' + a.textContent + ' ↗</a>' : '' };
     });
-    tabs[0].click();
-    cr.appendChild(row); var cd = dots(el('div', 'm-dots'), tabs.length); cr.appendChild(cd); setDot(cd, 0); trackSwipe(row, cd);
+    var pn = psteps.length, pat = 0, pwrap = $('.wrap', psec), pstp = $('[data-stepper]', psec);
+    var ptabs = el('div', 'm-ptabs'); ptabs.setAttribute('role', 'tablist'); ptabs.setAttribute('aria-label', 'Study permit steps');
+    psteps.forEach(function (s, i) { var b = el('button', '', String(i + 1)); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('data-p', i); b.setAttribute('aria-label', 'Step ' + (i + 1) + ': ' + s.short); ptabs.appendChild(b); });
+    var pcard = el('article', 'm-pcard'); pcard.setAttribute('role', 'tabpanel'); pcard.setAttribute('aria-live', 'polite');
+    var pnav = el('div', 'm-jnav m-pnav', '<small></small><span><button type="button" data-pb="-1" aria-label="Previous step">←</button><button type="button" class="nx" data-pb="1" aria-label="Next step">→</button></span>');
+    pwrap.insertBefore(ptabs, pstp); pwrap.insertBefore(pcard, pstp); pwrap.insertBefore(pnav, pstp);
+    var pshow = function (i) {
+      pat = Math.max(0, Math.min(pn - 1, i)); var s = psteps[pat];
+      pcard.innerHTML = '<span class="m-pk">Step ' + s.n + ' of 0' + pn + ' · ' + s.short + '</span><h3>' + s.title + '</h3><div class="m-pscr"><p>' + s.p + '</p><ul>' + s.li.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' + s.src + '</div>';
+      $$('button', ptabs).forEach(function (b, k) { b.className = k < pat ? 'done' : ''; b.setAttribute('aria-selected', k === pat); });
+      $('small', pnav).textContent = pat < pn - 1 ? 'Next: ' + psteps[pat + 1].short : 'Last step';
+      $('[data-pb="-1"]', pnav).disabled = pat === 0; $('[data-pb="1"]', pnav).disabled = pat === pn - 1;
+    };
+    ptabs.addEventListener('click', function (e) { var b = e.target.closest('[data-p]'); if (b) pshow(+b.getAttribute('data-p')); });
+    pnav.addEventListener('click', function (e) { var b = e.target.closest('[data-pb]'); if (b) pshow(pat + +b.getAttribute('data-pb')); });
+    var px = null; pcard.addEventListener('touchstart', function (e) { px = e.touches[0].clientX; }, { passive: true });
+    pcard.addEventListener('touchend', function (e) { if (px === null) return; var dx = e.changedTouches[0].clientX - px; px = null; if (Math.abs(dx) > 60) pshow(pat + (dx < 0 ? 1 : -1)); }, { passive: true });
+    pshow(0);
+    var pmc = $('.mini-cta p', psec); if (pmc) pmc.textContent = 'Not sure which documents apply to you? We review them with you.';
   }
 
-  /* 15A · family: accordion, first card open */
-  $$('.fam-card').forEach(function (c, i) {
-    var h = $('h3', c); if (!h) return;
-    var b = el('button', 'm-acc', h.innerHTML); b.type = 'button'; b.setAttribute('aria-expanded', i === 0);
-    h.innerHTML = ''; h.appendChild(b); c.classList.toggle('m-open', i === 0);
-    b.addEventListener('click', function () {
-      var on = !c.classList.contains('m-open');
-      $$('.fam-card').forEach(function (o) { o.classList.remove('m-open'); var ob = $('.m-acc', o); if (ob) ob.setAttribute('aria-expanded', 'false'); });
-      c.classList.toggle('m-open', on); b.setAttribute('aria-expanded', on);
+  /* v161 · Careers = option C "Stage list": the four stages as a list, one open at a time with its rules and source
+   * (its own scroll if long); the family link and "Map my career route" below. One screen. */
+  var cr = $('[data-cr]'), csec = $('#careers');
+  if (cr && csec) {
+    csec.classList.add('m-crC');
+    var ctabs = $$('[data-cr-i]', cr), cpanel = $('[data-cr-panel]', cr), cacc = el('ol', 'm-cacc');
+    ctabs.forEach(function (t, i) {
+      t.click();
+      var li = el('li', i === 0 ? 'm-open' : '', '<button type="button" aria-expanded="' + (i === 0) + '"><span class="m-cn">' + (i + 1) + '</span><b>' + ($('b', t) || {}).textContent + '</b><small>' + ($('small', t) || {}).textContent + '</small><span class="m-cpm" aria-hidden="true">+</span></button><div class="m-cex">' + cpanel.innerHTML + '</div>');
+      cacc.appendChild(li);
     });
-  });
+    ctabs[0].click();
+    cr.parentNode.insertBefore(cacc, cr);
+    var cmc = $('.mini-cta p', csec); if (cmc) cmc.textContent = 'We map the PGWP and work-experience points before you apply.';
+    cacc.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b || b.parentNode.parentNode !== cacc) return;
+      var li = b.parentNode, on = !li.classList.contains('m-open');
+      $$(':scope>li', cacc).forEach(function (o) { o.classList.remove('m-open'); $('button', o).setAttribute('aria-expanded', 'false'); });
+      if (on) { li.classList.add('m-open'); b.setAttribute('aria-expanded', 'true'); $('.m-cex', li).scrollTop = 0; }
+    });
+  }
+
+  /* v161 · Family = option B "Topic tabs": Spouse · Children · Money · Checklist; the chosen topic in full in one card
+   * (its own scroll if long). The checklist tab holds "Plan my family move" and the IRCC link. One screen. */
+  var fsec = $('#family');
+  if (fsec) {
+    var fcards = $$('.fam-card', fsec), fchk = $('.fam-check', fsec), fgrid = $('.fam-grid', fsec);
+    if (fcards.length && fchk && fgrid) {
+      fsec.classList.add('m-fmB');
+      var fpanes = fcards.concat([fchk]), fnames = ['Spouse', 'Children', 'Money', 'Checklist'];
+      var ftabs = el('div', 'm-ftabs'); ftabs.setAttribute('role', 'tablist'); ftabs.setAttribute('aria-label', 'Family topics');
+      fpanes.forEach(function (p, i) { var b = el('button', '', fnames[i] || ('Topic ' + (i + 1))); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('data-f', i); ftabs.appendChild(b); });
+      var fone = el('div', 'm-fone'); fone.setAttribute('role', 'tabpanel'); fone.setAttribute('aria-live', 'polite');
+      fgrid.parentNode.insertBefore(ftabs, fgrid); fgrid.parentNode.insertBefore(fone, fgrid);
+      fpanes.forEach(function (p) { fone.appendChild(p); });
+      fone.parentNode.insertBefore(el('p', 'm-fnote', 'General guidance. Family permit rules change often — confirm on canada.ca.'), fone.nextSibling);
+      var fshow = function (i) {
+        fpanes.forEach(function (p, k) { p.classList.toggle('m-on', k === i); if (k === i) p.scrollTop = 0; });
+        $$('button', ftabs).forEach(function (b, k) { b.setAttribute('aria-selected', k === i); });
+      };
+      ftabs.addEventListener('click', function (e) { var b = e.target.closest('[data-f]'); if (b) fshow(+b.getAttribute('data-f')); });
+      fshow(0);
+    }
+  }
 
   /* 17A · questions: Ask Tutee first, then the answers; "at a glance" folds below them */
   var faq = $('#faq'), gl = $('#canada-at-a-glance'), ask = $('[data-ask]', faq), grid = $('.faq-grid', faq);
