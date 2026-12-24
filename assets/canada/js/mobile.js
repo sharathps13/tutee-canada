@@ -2,7 +2,7 @@
  *   1B hero full-screen photo · 2B trust 2×2 · 4C → v153 news lead story + wire (one screen) · 5B city postcards + slide-up dossier
  *   5B → v150 postcard deck (one screen) · 6A → v154 universities map & list (one screen) · 7A pathway one question at a time · 8A callback (tighter)
  *   9C → v158 admissions two swipe cards (one screen) · 10B → v160 journey stepper & detail · 11A work figures (unchanged) · 13B → v161 permit numbered steps & card
- *   14B → v161 careers stage list · 15A → v161 family topic tabs · 16A seasons → v162 season panel & topic sheet · 17A FAQ chat first
+ *   14B → v161 careers stage list · 15A → v161 family topic tabs · 16A seasons → v162 season panel & topic sheet · 17A FAQ chat first → v163 one screen + answers sheet
  *   18C one review with arrows · 20A card first (unchanged) · footer: Germany design (v146)
  * Sections 3 and 19 keep their earlier design; 12 (scholarships) → v160 roman-numeral tabs. Phones only (≤760px); tablet and desktop are untouched.
  * Styles: the "v145 phones" block at the end of royal.css. */
@@ -401,6 +401,36 @@
     var gh = $('.glance-h', gl), gb = el('button', 'm-acc', gh.innerHTML); gb.type = 'button'; gb.setAttribute('aria-expanded', 'false');
     gh.innerHTML = ''; gh.appendChild(gb); gl.classList.add('m-fold');
     gb.addEventListener('click', function () { var on = gl.classList.toggle('m-open'); gb.setAttribute('aria-expanded', on); });
+  }
+
+  /* v163 · Questions in one screen: heading, the Ask Tutee chat filling the screen (its log scrolls inside), and an
+   * "Or browse every answer" button that opens the answers, "at a glance" table and sources in a bottom sheet. */
+  var fq = $('#faq'), fqask = $('[data-ask]', fq), fqgrid = fq && $('.faq-grid', fq);
+  if (fq && fqask && fqgrid) {
+    fq.classList.add('m-fqA');
+    var fqn = $$('[data-faq] .qa', fq).length;
+    var fqopen = el('button', 'm-fq-open', '<span><b>Or browse every answer</b><small>' + (fqn ? fqn + ' questions · ' : '') + 'Canada at a glance · official sources</small></span><i aria-hidden="true">↑</i>');
+    fqopen.type = 'button'; fqask.parentNode.insertBefore(fqopen, fqask.nextSibling);
+    var fqveil = el('div', 'm-veil'); d.body.appendChild(fqveil);
+    var fqx = el('button', 'm-x', '×'); fqx.type = 'button'; fqx.setAttribute('aria-label', 'Close the answers');
+    var fqbody = el('div', 'm-fqbody');
+    var fqshell = el('div', 'm-sheet fq-shell'); fqshell.setAttribute('role', 'dialog'); fqshell.setAttribute('aria-label', 'Every answer');
+    fqshell.appendChild(el('span', 'm-grab')); fqshell.appendChild(fqx); fqshell.appendChild(fqbody); d.body.appendChild(fqshell);
+    [$('.faq-browse', fq), fqgrid, $('#canada-at-a-glance'), $('.src', fq)].forEach(function (n) { if (n) fqbody.appendChild(n); });
+    var fqlast = null;
+    var fqOpen = function () { fqlast = d.activeElement; fqshell.classList.add('m-open'); fqveil.classList.add('m-open'); html.classList.add('m-lock'); setTimeout(function () { fqx.focus({ preventScroll: true }); }, 50); };
+    var fqClose = function () { fqshell.classList.remove('m-open'); fqveil.classList.remove('m-open'); html.classList.remove('m-lock'); if (fqlast && fqlast.focus) fqlast.focus({ preventScroll: true }); };
+    fqopen.addEventListener('click', fqOpen); fqx.addEventListener('click', fqClose); fqveil.addEventListener('click', fqClose);
+    d.addEventListener('keydown', function (e) { if (e.key === 'Escape' && fqshell.classList.contains('m-open')) fqClose(); });
+    var fqy0 = null;
+    fqshell.addEventListener('touchstart', function (e) { fqy0 = fqshell.scrollTop <= 0 && !e.target.closest('.fq-nav,.glance-scroll') ? e.touches[0].clientY : null; }, { passive: true });
+    fqshell.addEventListener('touchmove', function (e) { if (fqy0 !== null && e.touches[0].clientY - fqy0 > 70) { fqy0 = null; fqClose(); } }, { passive: true });
+    // links to an answer (#…) from elsewhere on the page open the sheet and scroll to it
+    d.addEventListener('click', function (e) {
+      var a = e.target.closest('a[href^="#"]'); if (!a || a.closest('.fq-shell')) return;
+      var id = a.getAttribute('href').slice(1), tg = id && d.getElementById(id);
+      if (tg && fqshell.contains(tg)) { e.preventDefault(); fqOpen(); setTimeout(function () { tg.scrollIntoView({ block: 'start' }); }, 400); }
+    });
   }
 
   /* 18C · reviews: one review at a time with arrows and dots */

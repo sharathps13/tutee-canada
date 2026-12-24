@@ -4759,3 +4759,59 @@ html.at-footer .tai:not(.open){opacity:1}
   #life.m-lfC .season-copy .kicker{display:flex!important;justify-content:flex-start!important;height:auto!important}
   #life.m-lfC .season-copy .kicker::before,#life.m-lfC .season-copy .kicker::after{display:none!important}
 }
+
+/* ===== v163 phones — Questions: one screen (heading + Ask Tutee), every answer in a bottom sheet ===== */
+@media (max-width:760px){
+  html.m145 #faq.m-fqA{padding:0!important}
+  html.m145 #faq.m-fqA>.wrap{height:100vh;min-height:560px;display:flex!important;flex-direction:column;padding:64px 20px 86px!important;box-sizing:border-box;overflow:hidden}
+  #faq.m-fqA .head{display:block!important;flex:none;margin:0!important}
+  #faq.m-fqA .head .lede{display:none!important}
+  #faq.m-fqA .head .kicker{margin:0!important;letter-spacing:.16em!important;font-size:10.5px!important;white-space:nowrap;gap:10px!important}
+  #faq.m-fqA .head .kicker::before{width:16px!important}
+  #faq.m-fqA .head h2{margin-top:8px!important;font-size:clamp(22px,6.2vw,26px)!important;line-height:1.12!important}
+  #faq.m-fqA .head h2 .ln{display:inline!important}
+  #faq.m-fqA .head h2 .ln:not(:last-child)::after{content:" "}
+  #faq.m-fqA .ask{flex:1 1 auto;min-height:0;display:flex!important;flex-direction:column;margin:clamp(10px,1.6vh,14px) 0 0!important;border-radius:22px!important;opacity:1;transform:none}
+  #faq.m-fqA .ask-hd{flex:none;padding:10px 12px!important;gap:10px!important}
+  #faq.m-fqA .ask-hd b{font-size:18px!important}
+  #faq.m-fqA .ask-hd small{font-size:10.5px!important}
+  #faq.m-fqA .ask-orb{width:36px!important;height:36px!important}
+  #faq.m-fqA .ask-reset{padding:7px 11px!important;font-size:11px!important}
+  #faq.m-fqA .ask-log{flex:1 1 auto;min-height:0;height:auto!important;max-height:none!important;padding:12px!important;gap:10px!important}
+  #faq.m-fqA .ask-sug{flex:none;padding:0 12px 8px!important;min-height:0!important}
+  #faq.m-fqA .ask-in{flex:none;margin:0 10px!important}
+  #faq.m-fqA .ask-note{flex:none;padding:7px 14px 9px!important;font-size:9.5px!important;line-height:1.35!important}
+  .m-fq-open{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin-top:clamp(8px,1.3vh,10px);padding:9px 8px 9px 16px;border:0;border-radius:16px;background:#fff;box-shadow:0 0 0 1px rgba(13,26,51,.1),0 12px 24px -18px rgba(13,26,51,.5);text-align:left;cursor:pointer}
+  .m-fq-open b{display:block;font:500 16px/1.2 var(--serif);color:#0d1a33}
+  .m-fq-open small{display:block;margin-top:2px;font:600 10px var(--sans);color:#6b7280}
+  .m-fq-open i{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#c8233b;color:#fff;font-style:normal;font-family:var(--sans)}
+  .m-fq-open:active{transform:scale(.98)}
+  html.m145 .fq-shell{background:var(--paper,#f6f0e4);color:#0d1a33;max-height:86svh}
+  .fq-shell .faq-browse{margin:14px 44px 12px 0!important;font-size:24px!important}
+  .fq-shell .faq-grid{display:block!important}
+  .fq-shell .faq-cats{margin:0 0 12px!important}
+  .fq-shell .src{margin:18px 0 0!important;font-size:12px}
+  .fq-shell .glance.m-fold{margin:18px 0 0!important;padding:4px 16px!important;border-radius:16px}
+  .fq-shell .glance .glance-h{margin:0!important}
+  .fq-shell .glance .m-acc{all:unset;box-sizing:border-box;display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:52px;padding:10px 0;font:500 18px/1.2 var(--serif);color:#0d1a33;cursor:pointer}
+  .fq-shell .glance.m-fold>:not(.glance-h){display:none}
+  .fq-shell .glance.m-fold.m-open>:not(.glance-h){display:block}
+  .fq-shell .glance.m-open{padding-bottom:14px!important}
+}
+@media (max-width:760px) and (max-height:720px){
+  #faq.m-fqA .ask-hd{padding:8px 12px!important}
+  #faq.m-fqA .ask-hd small{display:none!important}
+  #faq.m-fqA .ask-orb{width:30px!important;height:30px!important}
+  #faq.m-fqA .ask-hd b{font-size:17px!important}
+  #faq.m-fqA .ask-log{padding:10px 12px!important}
+  #faq.m-fqA .ask-in{padding:5px 5px 5px 16px!important}
+  #faq.m-fqA .ask-in button{width:38px!important;height:38px!important}
+  #faq.m-fqA .ask-note{font-size:9px!important;padding:6px 12px 8px!important}
+  .m-fq-open{padding:7px 7px 7px 14px}
+  .m-fq-open small{display:none}
+  .m-fq-open i{width:30px;height:30px}
+}
+@media (max-width:760px) and (max-height:600px){
+  #faq.m-fqA .head h2{font-size:21px!important}
+  #faq.m-fqA .ask-sug{display:none!important}
+}
