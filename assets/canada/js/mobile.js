@@ -67,7 +67,11 @@
   /* v150 · Destinations = "B · Postcard deck": the section fits one screen; one postcard per city (all 8), swiped
    * sideways; tapping a postcard opens the same dossier sheet. Cities without a photo show a close-up of the map. */
   var dsec = $('#destinations'), CI = window.__CITIES || [];
+  // v170: phones show only the cities that have a photo (Edmonton, Waterloo and Halifax had only a map close-up)
+  if (typeof cpc !== 'undefined' && cpc) CI = CI.filter(function (c) { return !!$('.cpc-' + c.id + ' > i', cpc); });
   if (dsec && dos && CI.length && window.__selectCity) {
+    var NUM = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
+    $$('h2 .ln span, h2', dsec).forEach(function (n) { if (!n.children.length && /\bEight cities\b/.test(n.textContent)) n.textContent = n.textContent.replace('Eight cities', (NUM[CI.length] || CI.length) + ' cities'); });
     var dwrap = $('.wrap', dsec), dhead = $('.head', dsec), mapImg = $('.map-art img', dsec);
     var deck = el('div', 'm-deck'), ddots = dots(el('div', 'm-dots m-deck-dots'), CI.length);
     var cue = el('p', 'm-deck-cue', '← Swipe for all ' + CI.length + ' cities →');

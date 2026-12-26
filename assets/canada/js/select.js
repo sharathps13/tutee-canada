@@ -40,6 +40,8 @@
     panel.style.top = up ? '' : (r.bottom + 8) + 'px';
     panel.style.bottom = up ? (innerHeight - r.top + 8) + 'px' : '';
     panel.classList.toggle('up', up);
+    // v170: on phones the list spans the screen width (12px margins) so long options never run off the edge
+    if (innerWidth <= 760) { panel.style.left = '12px'; panel.style.width = (innerWidth - 24) + 'px'; panel.style.minWidth = '0'; panel.style.maxWidth = 'none'; }
   }
 
   function open(sel) {
