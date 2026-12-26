@@ -5219,3 +5219,24 @@ html.at-footer .tai:not(.open){opacity:1}
 @media (prefers-reduced-motion:reduce){.sl-panel,.sl-veil,.sl-toast{transition:none}.sl-bar.bump{animation:none}}
 .d-row .sl-acts{grid-row:1/3;grid-column:2;align-self:center;flex-wrap:nowrap}
 @media (max-width:560px){.d-row{grid-template-columns:1fr}.d-row .sl-acts{grid-row:auto;grid-column:1;margin-top:8px}.d-row .sl-acts .btn{min-height:40px}}
+
+/* ===== v174 phones — "What we help with" cards read as the bottom of the hero, not a separate block ===== */
+@media (max-width:760px){
+  html.m145 #top.m-hxB{background:radial-gradient(120% 60% at 100% 0%,rgba(200,35,59,.25),transparent 60%),#0a1325!important}
+  html.m145 #top.m-hxB .hx-grid{padding-bottom:30px!important}
+  html.m145 #top.m-hxB{height:auto;min-height:0!important}
+  html.m145 #top.m-hxB .hx-grid{height:calc(100svh - 58px);min-height:502px}
+  html.m145 .m-trust-wrap{position:relative;margin-top:-1px;padding:0 20px 34px!important;background:#0a1325!important}
+  html.m145 .m-trust-wrap::before{content:"What we help with";display:flex;align-items:center;gap:10px;margin:0 0 12px;font:800 9.5px var(--sans);letter-spacing:.2em;text-transform:uppercase;color:#e7c983}
+  html.m145 .m-trust-wrap::after{content:"";position:absolute;left:20px;right:20px;top:6px;height:1px;margin-left:150px;background:linear-gradient(90deg,rgba(231,201,131,.45),transparent)}
+  html.m145 .m-trust-wrap .ht2{margin:0!important;gap:8px!important}
+  html.m145 .m-trust-wrap .ht2 a{padding:10px 10px 10px 10px!important;border-radius:18px!important;background:rgba(255,255,255,.05)!important;border:1px solid rgba(214,232,241,.14)!important;box-shadow:none!important;color:#fff!important;transform:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  html.m145 .m-trust-wrap .ht2 a::before{display:none!important}
+  html.m145 .m-trust-wrap .ht2 a:active{background:rgba(255,255,255,.09)!important}
+  html.m145 .m-trust-wrap .ht-ic{width:40px!important;height:40px!important;border-radius:12px!important;box-shadow:none!important}
+  html.m145 .m-trust-wrap .ht-ic svg{width:19px;height:19px}
+  html.m145 .m-trust-wrap .ht-t small{color:#c8a45a!important;font-size:11px!important}
+  html.m145 .m-trust-wrap .ht-t b{color:#fff!important;font-size:14.5px!important}
+  html.m145 .m-trust-wrap .ht-t em{color:rgba(214,232,241,.7)!important;font-size:12px!important}
+  html.m145 .m-trust-wrap .ht-ar{flex:none;width:32px!important;height:32px!important;border-radius:50%!important;display:inline-grid!important;place-items:center!important;background:rgba(255,255,255,.1)!important;color:#fff!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)!important;transform:none!important}
+}

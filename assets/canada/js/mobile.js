@@ -625,7 +625,7 @@
   /* v171 · Arrows: the arrow inside every round button/circle is drawn as the same SVG (text arrows "→ ↑ ↗ ←" sat
    * off-centre and at different weights, especially on iPhone). Runs again when cards re-render. */
   var ARW = { '→': 'M5 12h14M13 6l6 6-6 6', '↑': 'M12 19V5M6 11l6-6 6 6', '↗': 'M7 17L17 7M9 7h8v8', '←': 'M19 12H5M11 6l-6 6 6 6', '↓': 'M12 5v14M6 13l6 6 6-6' };
-  var arrowSel = '.ar:not(.btn .ar), .m-pc-go i, .m-u-open i, .m-u-more i, .m-fq-open i, .m-jnext i, .m-rnav button, .m-jnav button, .m-pnav button, .wdots button, .m-arw-box, .jc-tap i, .hx-cta i, .hdr-arr, .chkbar i, .m-ltg + .x';
+  var arrowSel = '.ar:not(.btn .ar), .ht-ar, .m-pc-go i, .m-u-open i, .m-u-more i, .m-fq-open i, .m-jnext i, .m-rnav button, .m-jnav button, .m-pnav button, .wdots button, .m-arw-box, .jc-tap i, .hx-cta i, .hdr-arr, .chkbar i, .m-ltg + .x';
   var svgArrows = function (root) {
     $$(arrowSel, root || d).forEach(function (n) {
       if (n.querySelector('svg') || n.closest('.btn')) return; // .btn arrows are drawn by CSS (royal.css .btn .ar)
