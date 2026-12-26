@@ -4955,3 +4955,29 @@ html.at-footer .tai:not(.open){opacity:1}
 @media (max-width:760px){#contact.m-ctA .jc-card:not(.issued) .jc-issued{display:none!important}}
 @media (max-width:760px) and (min-height:820px){#contact.m-ctA .jc-form .jc-mrz{display:grid!important;margin:12px 0 0!important;font-size:10px!important}}
 @media (max-width:760px){#contact.m-ctA .jc-card::after{right:0!important;bottom:0!important;width:200px!important;height:200px!important}}
+
+/* ===== v167 phones — less empty space between sections =====
+   Every one-screen section kept a full 64px (header) + 86px (bottom bar) of padding, so scrolling showed ~150–200px of
+   empty band between sections. The content box keeps exactly the same height (100vh − 150px) — so nothing inside moves,
+   squeezes or overlaps — but the padding around it is now 28px top and bottom. Sections are 100vh − 94px tall, and
+   anchor links land them 36px below the screen top, which puts the content just under the header and above the bar. */
+@media (max-width:760px){
+  html.m145{scroll-padding-top:36px!important}
+  html.m145 #contact,html.m145 #counselling-form,html.m145 #canada-at-a-glance{scroll-margin-top:0!important}
+  html.m145 #news{height:calc(100vh - 94px)!important;min-height:466px!important;padding:28px 0 28px!important}
+  html.m145 #destinations.m-deck-on>.wrap{height:calc(100vh - 96px)!important;min-height:466px!important;padding:28px 0 28px!important}
+  html.m145 #universities.m-uc>.wrap{height:calc(100vh - 94px)!important;min-height:466px!important;padding:28px 0 28px!important}
+  html.m145 #admissions.m-adm>.wrap{height:calc(100vh - 94px)!important;min-height:466px!important;padding:28px 0 28px!important}
+  html.m145 #programmes{min-height:calc(100vh - 102px)!important;padding:28px 0 28px!important}
+  html.m145 .cb{min-height:calc(100vh - 102px)!important;padding:28px 0 28px!important}
+  html.m145 #journey.m-jrB>.wrap,html.m145 #scholarships.m-schC>.wrap,
+  html.m145 #permit.m-pmA>.wrap,html.m145 #careers.m-crC>.wrap,html.m145 #family.m-fmB>.wrap,
+  html.m145 #faq.m-fqA>.wrap,html.m145 #testimonials.m-rvA>.wrap,html.m145 #promises.m-prA>.wrap,
+  html.m145 #contact.m-ctA>.wrap{height:calc(100vh - 94px)!important;min-height:466px!important;padding:28px 20px 28px!important}
+  html.m145 #life.m-lfC{height:calc(100vh - 94px)!important;min-height:466px!important;padding:28px 20px 28px!important}
+  html.m145 #finance{padding-top:40px!important;padding-bottom:40px!important}
+}
+@media (max-width:760px){
+  /* programme finder + callback: shorter than a screen, so size to their content instead of centring it in a tall box */
+  html.m145 #programmes,html.m145 .cb{min-height:0!important;justify-content:flex-start!important}
+}
