@@ -244,14 +244,34 @@
     var jwrap = jr.parentNode; jwrap.insertBefore(jbar, jr); jwrap.insertBefore(jends, jr); jwrap.insertBefore(jcard, jr); jwrap.insertBefore(jnav, jr);
     var jshow = function (i) {
       jat = Math.max(0, Math.min(jn - 1, i)); var li = jsteps[jat];
-      jcard.innerHTML = '<span class="m-jbig" aria-hidden="true">' + $('.n', li).textContent + '</span><span class="m-jof">Stage ' + $('.n', li).textContent + ' of 0' + jn + '</span><h3>' + $('h3', li).innerHTML + '</h3><p>' + $('p', li).innerHTML + '</p><div class="m-jsp"></div>' + $('.jr-tags', li).outerHTML;
+      jcard.innerHTML = '<span class="m-jbig" aria-hidden="true">' + $('.n', li).textContent + '</span><span class="m-jof">Stage ' + $('.n', li).textContent + ' of 0' + jn + '</span><h3>' + $('h3', li).innerHTML + '</h3><p>' + $('p', li).innerHTML + '</p>' + $('.jr-tags', li).outerHTML + '<div class="m-jsp"></div>' +
+        // v168: the lower part of the card previews the next stage (or, on the last one, the free counselling call)
+        (jat < jn - 1
+          ? '<button type="button" class="m-jnext" data-jb="1"><small>Up next · Stage ' + $('.n', jsteps[jat + 1]).textContent + '</small><b>' + $('h3', jsteps[jat + 1]).innerHTML + '</b><span>' + $('p', jsteps[jat + 1]).innerHTML + '</span><i aria-hidden="true">→</i></button>'
+          : '<a class="m-jnext" href="#counselling-form"><small>Your new chapter begins</small><b>Start with a free counselling call</b><span>Tell us where you are now — we’ll map every stage with you.</span><i aria-hidden="true">→</i></a>');
       $$('button', jbar).forEach(function (b, k) { b.className = k < jat ? 'done' : (k === jat ? 'on' : ''); b.setAttribute('aria-current', k === jat ? 'step' : 'false'); });
       jfill.style.width = 'calc((100% - 30px) * ' + (jat / (jn - 1)) + ')';
-      $('small', jnav).textContent = jat < jn - 1 ? 'Next: ' + $('h3', jsteps[jat + 1]).textContent : 'Your new chapter begins';
+      $('small', jnav).textContent = 'Stage ' + (jat + 1) + ' of ' + jn + ' · swipe or tap →';
       $('[data-jb="-1"]', jnav).disabled = jat === 0; $('[data-jb="1"]', jnav).disabled = jat === jn - 1;
+      jfit();
     };
+    // v168: grow the text until the card is full (up to 1.4×); if even normal-size text doesn't leave room, drop the "Up next" strip
+    var jover = function () { return jcard.scrollHeight > jcard.clientHeight + 1; };
+    var jfit = function () {
+      if (!jcard.clientHeight) return;
+      // the "Up next" strip shows on every stage or on none: only when the card is tall enough for it
+      jcard.classList.toggle('m-nonext', jcard.clientHeight < 400); jcard.style.setProperty('--jf', 1);
+      if (jover()) jcard.classList.add('m-nonext');
+      var f = 1;
+      if (jover()) { while (f > .86 && jover()) { f -= .02; jcard.style.setProperty('--jf', f.toFixed(2)); } return; } // small phones: shrink a little, then the card scrolls
+      while (f < 1.4) { jcard.style.setProperty('--jf', (f + .04).toFixed(2)); if (jover()) break; f += .04; }
+      jcard.style.setProperty('--jf', f.toFixed(2));
+    };
+    addEventListener('resize', function () { jfit(); }); if (d.fonts && d.fonts.ready) d.fonts.ready.then(jfit);
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { if (es[0].isIntersecting) jfit(); }).observe(jsec);
     jbar.addEventListener('click', function (e) { var b = e.target.closest('[data-j]'); if (b) jshow(+b.getAttribute('data-j')); });
     jnav.addEventListener('click', function (e) { var b = e.target.closest('[data-jb]'); if (b) jshow(jat + +b.getAttribute('data-jb')); });
+    jcard.addEventListener('click', function (e) { var b = e.target.closest('button[data-jb]'); if (b) jshow(jat + +b.getAttribute('data-jb')); });
     var jx = null; jcard.addEventListener('touchstart', function (e) { jx = e.touches[0].clientX; }, { passive: true });
     jcard.addEventListener('touchend', function (e) { if (jx === null) return; var dx = e.changedTouches[0].clientX - jx; jx = null; if (Math.abs(dx) > 50) jshow(jat + (dx < 0 ? 1 : -1)); }, { passive: true });
     jshow(0);
@@ -272,7 +292,25 @@
       rungs.forEach(function (r, k) { var on = k === i; r.classList.toggle('m-on', on); r.classList.toggle('open', on); var b = $('button', r); if (b) b.setAttribute('aria-expanded', on); });
       $$('button', stabs).forEach(function (b, k) { b.setAttribute('aria-selected', k === i); });
       var rb = $('.rb', rungs[i]); if (rb) rb.scrollTop = 0;
+      sfit();
     };
+    // v168: grow the funding text until the card is full (up to 1.35×); long ones keep normal size and scroll inside
+    var sfit = function () {
+      var rb = $('.rung.m-on .rb', lad); if (!rb || !rb.clientHeight) return;
+      var over = function () { return rb.scrollHeight > rb.clientHeight + 1; };
+      lad.style.setProperty('--sx', '0px'); lad.style.setProperty('--sf', 1); if (over()) return;
+      var f = 1; while (f < 1.35) { lad.style.setProperty('--sf', (f + .02).toFixed(2)); if (over()) break; f += .02; }
+      lad.style.setProperty('--sf', f.toFixed(2));
+      // whatever room is left goes between the points, so the card never ends in an empty block
+      var inner = rb.firstElementChild, gaps = $$('p,li', rb).length || 1;
+      if (inner) {
+        var sx = Math.min(16, (rb.clientHeight - inner.getBoundingClientRect().height - 4) / gaps);
+        while (sx > .5) { lad.style.setProperty('--sx', sx.toFixed(1) + 'px'); if (!over()) break; sx /= 2; }
+        if (sx <= .5) lad.style.setProperty('--sx', '0px');
+      }
+    };
+    addEventListener('resize', function () { sfit(); }); if (d.fonts && d.fonts.ready) d.fonts.ready.then(sfit);
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { if (es[0].isIntersecting) sfit(); }).observe(ssec);
     stabs.addEventListener('click', function (e) { var b = e.target.closest('[data-s]'); if (b) sshow(+b.getAttribute('data-s')); });
     sshow(0);
   }
