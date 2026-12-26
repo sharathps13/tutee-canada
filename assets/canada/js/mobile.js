@@ -1,5 +1,5 @@
 /* Phone layouts (v145) — the designs picked from the "Canada phone layouts" options page:
- *   1B hero full-screen photo · 2B trust 2×2 · 4C → v153 news lead story + wire (one screen) · 5B city postcards + slide-up dossier
+ *   1B hero full-screen photo → v172 heading & city card · 2B trust 2×2 · 4C → v153 news lead story + wire (one screen) · 5B city postcards + slide-up dossier
  *   5B → v150 postcard deck (one screen) · 6A → v154 universities map & list (one screen) · 7A pathway one question at a time · 8A callback (tighter)
  *   9C → v158 admissions two swipe cards (one screen) · 10B → v160 journey stepper & detail · 11A work figures (unchanged) · 13B → v161 permit numbered steps & card
  *   14B → v161 careers stage list · 15A → v161 family topic tabs · 16A seasons → v162 season panel & topic sheet · 17A FAQ chat first → v163 one screen + answers sheet
@@ -33,6 +33,22 @@
   /* 1B · hero: the trust list leaves the photo screen and sits right under it */
   var hero = $('[data-hero]'), trust = $('.hx-trust', hero);
   if (hero && trust) hero.parentNode.insertBefore(el('div', 'm-trust-wrap'), hero.nextSibling).appendChild(trust);
+  /* v172 · Hero = option B "Heading & city card" (picked on the "Canada hero — iPhone 16 one-screen layouts" artifact):
+   * heading at the top, the rotating city photo as a rounded card in the middle (progress bars, city, line, two
+   * universities, → to its dossier; swipe it for the next city), the two buttons underneath. One screen. */
+  if (hero) {
+    hero.classList.add('m-hxB');
+    var hcard = $('[data-hx-card]', hero), htabs = $$('[data-city]', hero);
+    if (hcard && htabs.length) {
+      var hx0 = null;
+      hcard.addEventListener('touchstart', function (e) { hx0 = e.touches[0].clientX; }, { passive: true });
+      hcard.addEventListener('touchend', function (e) {
+        if (hx0 === null) return; var dx = e.changedTouches[0].clientX - hx0; hx0 = null; if (Math.abs(dx) < 50) return;
+        var cur = 0; htabs.forEach(function (b, k) { if (b.getAttribute('aria-selected') === 'true') cur = k; });
+        htabs[(cur + (dx < 0 ? 1 : -1) + htabs.length) % htabs.length].click();
+      }, { passive: true });
+    }
+  }
 
   /* 5B · cities: postcards first; tapping a postcard or a city chip slides the dossier up */
   var dos = $('[data-dossier]'), cpc = $('[data-cpc]'), chipsBox = $('[data-city-chips]');
