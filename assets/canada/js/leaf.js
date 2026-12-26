@@ -232,7 +232,7 @@
     var cv = opts.canvas, heroEl = opts.hero, F, ctx, mobile;
     var faces = big((innerWidth < 760 || matchMedia('(pointer:coarse)').matches) ? 300 : 480), small = null, soft = null, bokeh = null; // depth-leaf sprites: built only if depth leaves are ever used
     var trail = [], depth = [], t0 = 0, phase = 'wait', mx = 0, my = 0, emx = 0, emy = 0, gust = 0, raf = 0, visible = true, lastTs = 0;
-    var D = 4800, BLUR = null;
+    var D = 3000, BLUR = null;
     /* Fairy dust: tiny gold specks in a soft gold glow — no hard edges, no beads. */
     var DOT = [[212, 160, 60], [236, 190, 90], [255, 214, 130]].map(function (c) {
       var S = 64, h = S / 2, d = document.createElement('canvas'); d.width = d.height = S; var x = d.getContext('2d');
@@ -242,13 +242,15 @@
       x.fillStyle = g; x.fillRect(0, 0, S, S);
       return d;
     });
-    function size() { return mobile ? Math.min(F.w * .36, 150) : Math.max(170, Math.min(270, Math.min(F.w * .16, F.h * .3))); }
-    function rest() { return mobile ? [F.w * .8, F.h * .1] : F.w < 1100 ? [F.w * .8, F.h * .14] : [F.w * .45, F.h * .26]; }
+    function size() { return mobile ? Math.min(F.w * .27, 110) : Math.max(170, Math.min(270, Math.min(F.w * .16, F.h * .3))); }
+    // v175: phones rest at the right edge beside the heading (clear of the menu button and the text)
+    function rest() { return mobile ? [F.w * .86, Math.max(150, F.h * .22)] : F.w < 1100 ? [F.w * .8, F.h * .14] : [F.w * .4, F.h * .27]; }
     function bez(p, a, b, c, d) { var u = 1 - p; return u * u * u * a + 3 * u * u * p * b + 3 * u * p * p * c + p * p * p * d; }
     function path(p) { // designed flight: enters top-right, sweeps across the upper sky, banks down, settles
       var R = rest(), W = F.w, H = F.h;
       // carried by a breeze: rises from the lower-left foreground, arcs through the light, drifts down to rest
-      var P = mobile ? [[-W * .35, H * .7], [W * .1, H * -.05], [W * 1.05, H * .05], R] : [[-W * .18, H * .82], [W * .22, H * .02], [W * .88, H * -.02], R];
+      // v175: it now drifts in from the right edge, just under the header, and never crosses the headline on its way to rest
+      var P = mobile ? [[W * 1.12, H * .14], [W * .7, H * .1], [W * 1.0, H * .3], R] : [[W * 1.08, H * .2], [W * .8, H * .12], [W * .55, H * .14], R];
       return [bez(p, P[0][0], P[1][0], P[2][0], P[3][0]), bez(p, P[0][1], P[1][1], P[2][1], P[3][1])];
     }
     function ease(p) { return p * p * p * (p * (p * 6 - 15) + 10); } // smootherstep: no velocity jump at either end

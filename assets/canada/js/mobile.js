@@ -17,6 +17,8 @@
   if (!mq.matches) return;                         // built once, for phones; a phone stays a phone
   var d = document, html = d.documentElement;
   html.classList.add('m145');
+  // v175: the phone hero is dark — let the header switch to its dark look now (royal.js checked before m145 existed)
+  requestAnimationFrame(function () { window.dispatchEvent(new Event('scroll')); });
   var $ = function (s, r) { return (r || d).querySelector(s); };
   var $$ = function (s, r) { return [].slice.call((r || d).querySelectorAll(s)); };
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
