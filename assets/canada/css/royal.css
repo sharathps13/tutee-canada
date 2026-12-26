@@ -4860,3 +4860,98 @@ html.at-footer .tai:not(.open){opacity:1}
   .m-rnav button{width:34px;height:34px}
   #testimonials.m-rvA .pc-foot{font-size:9px!important}
 }
+
+/* ===== v165 phones — Our promises = option A "Four envelopes & letter" (one screen) ===== */
+@media (max-width:760px){
+  html.m145 #promises.m-prA{padding:0!important}
+  html.m145 #promises.m-prA>.wrap{height:100vh;min-height:560px;display:flex!important;flex-direction:column;padding:64px 20px 86px!important;box-sizing:border-box;overflow:hidden}
+  #promises.m-prA .head{display:block!important;flex:none;margin:0!important}
+  #promises.m-prA .head .kicker{margin:0!important;letter-spacing:.16em!important;font-size:10.5px!important;white-space:nowrap;gap:10px!important}
+  #promises.m-prA .head .kicker::before{width:16px!important}
+  #promises.m-prA .head h2{margin-top:8px!important;font-size:clamp(22px,6.2vw,26px)!important;line-height:1.12!important}
+  #promises.m-prA .head h2 .ln{display:inline!important}
+  #promises.m-prA .head h2 .ln:not(:last-child)::after{content:" "}
+  #promises.m-prA .head .lede{margin:6px 0 0!important;font-size:12px!important;line-height:1.45!important;max-width:none!important}
+  #promises.m-prA .seals{position:relative;flex:1 1 auto;min-height:0;display:grid!important;grid-template-columns:1fr 1fr!important;grid-template-rows:1fr 1fr;gap:10px!important;margin:clamp(12px,1.9vh,16px) 0 0!important;overflow:hidden}
+  #promises.m-prA .seal{min-height:0!important;height:auto!important;margin:0!important;padding:12px 12px 14px!important;border-radius:18px!important;justify-content:flex-end!important;align-items:center;text-align:center;gap:0!important;transform:none!important;opacity:1!important}
+  #promises.m-prA .seal::before{height:58%!important;transform:none!important;opacity:1!important}
+  #promises.m-prA .seal .wax{position:absolute;left:50%;top:58%;width:48px!important;height:48px!important;margin:-24px 0 0 -24px!important;font-size:16px!important;transform:none!important;opacity:1!important;animation:none!important}
+  #promises.m-prA .seal b{font:500 clamp(15px,2.2vh,17px)/1.2 var(--serif)!important}
+  #promises.m-prA .seal .seal-body{display:none!important}
+  #promises.m-prA .seal:active{transform:scale(.97)!important}
+  .m-pletter{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;padding:18px 18px 16px;border-radius:18px;background:#fffdf8;box-shadow:0 0 0 1px rgba(179,32,58,.35),0 24px 50px -24px rgba(13,26,51,.6);transform:translateY(105%);opacity:0;transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .3s;overflow-y:auto}
+  .m-pletter.m-on{transform:none;opacity:1}
+  .m-pletter .wax{flex:none;width:52px;height:52px;margin:0;font-size:17px}
+  .m-pletter h3{margin:14px 0 8px;font:500 clamp(21px,3.2vh,24px)/1.15 var(--serif);color:#0d1a33}
+  .m-pletter p{margin:0;font-size:14.5px;line-height:1.6;color:#2c3a4f}
+  .m-plnav{margin-top:auto;padding-top:14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .m-plnav button{height:40px;padding:0 14px;border:0;border-radius:999px;background:#fff;box-shadow:0 0 0 1px rgba(13,26,51,.14);font:700 10px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:#0d1a33;cursor:pointer}
+  .m-plnav button.cl{background:#0d1a33;color:#fff;box-shadow:none}
+}
+@media (max-width:760px) and (prefers-reduced-motion:reduce){.m-pletter{transition:none}}
+
+/* ===== v166 phones — Contact = option A "Card, then flip to form" (one screen) ===== */
+@media (max-width:760px){
+  html.m145 #contact.m-ctA{padding:0!important;content-visibility:visible!important}
+  html.m145 #contact.m-ctA>.wrap{position:relative;z-index:2;height:100vh;min-height:560px;display:flex!important;flex-direction:column;gap:0!important;padding:64px 20px 86px!important;box-sizing:border-box;overflow:hidden}
+  #contact.m-ctA>.wrap>div:first-child{flex:none}
+  #contact.m-ctA .kicker{margin:0!important;letter-spacing:.16em!important;font-size:10.5px!important;white-space:nowrap;gap:10px!important}
+  #contact.m-ctA .kicker::before{width:16px!important}
+  #contact.m-ctA h2{margin-top:8px!important;font-size:clamp(22px,6.2vw,26px)!important;line-height:1.12!important}
+  #contact.m-ctA h2 .ln{display:inline!important}
+  #contact.m-ctA h2 .ln:not(:last-child)::after{content:" "}
+  #contact.m-ctA .lede{margin:6px 0 0!important;font-size:12.5px!important;line-height:1.45!important;max-width:none!important}
+  #contact.m-ctA .contact-lines{display:none!important}
+  .m-cpills{display:flex;gap:6px;margin-top:clamp(8px,1.3vh,10px)}
+  .m-cpills a{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;height:38px;border-radius:999px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(214,232,241,.22);font:600 12px var(--sans);color:#fff!important;text-decoration:none!important}
+  .m-cpills a i{font-style:normal;color:#f08a96}
+  .m-cpills a.m-cwa i{color:#5fe0a2;font-size:9px}
+  .m-cpills a:active{transform:scale(.96)}
+  #contact.m-ctA .jc-form{position:relative;flex:1 1 auto;min-height:0;display:flex!important;flex-direction:column;gap:0!important;margin:clamp(12px,1.9vh,16px) 0 0!important;max-width:none!important;width:auto!important}
+  #contact.m-ctA .jc-3d{flex:1 1 auto;min-height:0!important;height:auto!important;max-height:none!important;position:relative}
+  #contact.m-ctA .jc-form .jc-front{position:absolute!important;inset:0!important;width:auto!important;height:auto!important;aspect-ratio:auto!important;min-height:0!important;max-height:none!important;padding:20px!important}
+  #contact.m-ctA .jc-form .jc-card{position:absolute!important;inset:0!important;height:auto!important;min-height:0!important;max-height:none!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain;padding:14px 14px 12px!important;border-radius:22px!important}
+  #contact.m-ctA .jc-fmid b{font-size:clamp(26px,4vh,32px)!important}
+  /* closed: only the card */
+  #contact.m-ctA .jc-form:not(.open) .dest-lbl,#contact.m-ctA .jc-form:not(.open) [data-submit],#contact.m-ctA .jc-form:not(.open) .fine,#contact.m-ctA .jc-form:not(.open) .m-cfine{display:none!important}
+  /* open: compact form */
+  #contact.m-ctA .jc-band{margin:0 0 8px!important;padding-bottom:8px!important}
+  #contact.m-ctA .jc-brand img{width:26px!important;height:26px!important}
+  #contact.m-ctA .jc-title{display:none!important}
+  #contact.m-ctA .jc-body{display:block!important}
+  #contact.m-ctA .jc-photo,#contact.m-ctA .jc-mrz{display:none!important}
+  #contact.m-ctA .jc-fields{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:7px 10px!important}
+  #contact.m-ctA .jc-f.wide{grid-column:1/-1!important}
+  #contact.m-ctA .jc-f label{display:block;margin:0 0 3px!important;font-size:8.5px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #contact.m-ctA .jc-f .field{height:38px!important;min-height:0!important;padding:0 10px!important;font-size:16px!important;border-radius:9px!important}
+  #contact.m-ctA .jc-f select.field{padding-right:4px!important}
+  #contact.m-ctA .jc-f .ph{display:flex!important;gap:6px!important}
+  #contact.m-ctA .jc-f .ph select{flex:none;width:96px!important}
+  #contact.m-ctA .jc-f .ph input{flex:1;min-width:0}
+  #contact.m-ctA .jc-issued{top:auto!important;bottom:14px!important;right:16px!important;font-size:12px!important;padding:6px 12px!important}
+  #contact.m-ctA .jc-form .dest-lbl{flex:none;margin:8px 0 0!important;padding:6px 10px!important;font-size:11px!important}
+  #contact.m-ctA .jc-form .dest-lbl:not(:has([data-dest-clear]:not([hidden]))){display:none!important}
+  #contact.m-ctA .jc-form .msg{flex:none;margin:8px 0 0!important;padding:8px 12px!important;font-size:12px!important}
+  #contact.m-ctA .jc-form [data-submit]{flex:none;width:100%!important;min-height:0!important;height:46px!important;margin:10px 0 0!important;justify-content:space-between}
+  .m-cfine{flex:none;margin:6px 0 0;font-size:10px;line-height:1.4;color:#8fa0b3}
+  .m-cfine button{all:unset;cursor:pointer;color:#cfe3ee;font-weight:600;text-decoration:underline;text-underline-offset:2px}
+  #contact.m-ctA .jc-form .fine{display:none;position:absolute;z-index:6;left:0;right:0;bottom:84px;margin:0!important;padding:12px 14px!important;border-radius:14px;background:#0d1a33;box-shadow:0 18px 40px -16px rgba(0,0,0,.8),inset 0 0 0 1px rgba(214,232,241,.18);font-size:11.5px!important;line-height:1.5!important}
+  #contact.m-ctA .jc-form.open.m-fine-on .fine{display:block!important;opacity:1!important;transform:none!important;pointer-events:auto!important}
+}
+@media (max-width:760px) and (max-height:700px){
+  #contact.m-ctA .lede{display:none!important}
+  #contact.m-ctA .jc-fields{gap:5px 8px!important}
+  #contact.m-ctA .jc-f .field{height:34px!important}
+  #contact.m-ctA .jc-band{display:none!important}
+}
+@media (max-width:760px){
+  #contact.m-ctA .jc-band{display:none!important}
+  #contact.m-ctA .jc-form .jc-card{padding:12px 12px 10px!important}
+  #contact.m-ctA .jc-fields{gap:6px 8px!important}
+  #contact.m-ctA .jc-f .field{height:36px!important}
+  #contact.m-ctA .jc-form [data-submit]{font-size:11.5px!important;letter-spacing:.08em!important;white-space:nowrap;padding:0 6px 0 18px!important}
+}
+@media (max-width:760px) and (max-height:700px){#contact.m-ctA .jc-f .field{height:33px!important}#contact.m-ctA .jc-f label{font-size:8px!important;margin-bottom:2px!important}}
+@media (max-width:760px){#contact.m-ctA .jc-card:not(.issued) .jc-issued{display:none!important}}
+@media (max-width:760px) and (min-height:820px){#contact.m-ctA .jc-form .jc-mrz{display:grid!important;margin:12px 0 0!important;font-size:10px!important}}
+@media (max-width:760px){#contact.m-ctA .jc-card::after{right:0!important;bottom:0!important;width:200px!important;height:200px!important}}

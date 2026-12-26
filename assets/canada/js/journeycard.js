@@ -75,7 +75,11 @@
     form.addEventListener('focusin', function (e) { if (e.target !== front) open(); });
   }
 
+  // phones (mobile.js v166): the contact section is one full screen, so line its top up with the screen instead
+  var oneScreen = function () { var c = document.getElementById('contact'); return document.documentElement.classList.contains('m145') && c && c.classList.contains('m-ctA') ? c : null; };
   function centre() {
+    var c1 = oneScreen();
+    if (c1) { window.scrollTo({ top: window.scrollY + c1.getBoundingClientRect().top, behavior: reduce ? 'auto' : 'smooth' }); wrap.classList.remove('call'); void wrap.offsetWidth; wrap.classList.add('call'); return; }
     var r = wrap.getBoundingClientRect(), hdr = 92;
     var y = window.scrollY + r.top - Math.max(hdr, (innerHeight - r.height) / 2);
     window.scrollTo({ top: y, behavior: reduce ? 'auto' : 'smooth' });
@@ -85,6 +89,7 @@
     var a = e.target.closest && e.target.closest('a[href="#contact"],a[href="#counselling-form"]'); if (!a) return;
     setTimeout(centre, 30);          // runs after the site's own anchor scroll and replaces it
     setTimeout(function () {         // settle: correct any drift from content revealed on the way
+      var c2 = oneScreen(); if (c2) { var t2 = c2.getBoundingClientRect().top; if (Math.abs(t2) > 8) window.scrollBy({ top: t2, behavior: reduce ? 'auto' : 'smooth' }); return; }
       var r = wrap.getBoundingClientRect(), want = Math.max(92, (innerHeight - r.height) / 2);
       if (Math.abs(r.top - want) > 8) window.scrollBy({ top: r.top - want, behavior: reduce ? 'auto' : 'smooth' });
     }, 1300);

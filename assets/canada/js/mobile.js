@@ -3,8 +3,8 @@
  *   5B → v150 postcard deck (one screen) · 6A → v154 universities map & list (one screen) · 7A pathway one question at a time · 8A callback (tighter)
  *   9C → v158 admissions two swipe cards (one screen) · 10B → v160 journey stepper & detail · 11A work figures (unchanged) · 13B → v161 permit numbered steps & card
  *   14B → v161 careers stage list · 15A → v161 family topic tabs · 16A seasons → v162 season panel & topic sheet · 17A FAQ chat first → v163 one screen + answers sheet
- *   18C → v164 one plain review card · 20A card first (unchanged) · footer: Germany design (v146)
- * Sections 3 and 19 keep their earlier design; 12 (scholarships) → v160 roman-numeral tabs. Phones only (≤760px); tablet and desktop are untouched.
+ *   18C → v164 one plain review card · 20A card first → v166 one-screen card that flips to a compact form · footer: Germany design (v146)
+ * Sections 3 and 19 keep their earlier design (19 promises → v165 2×2 envelopes & letter); 12 (scholarships) → v160 roman-numeral tabs. Phones only (≤760px); tablet and desktop are untouched.
  * Styles: the "v145 phones" block at the end of royal.css. */
 (function () {
   'use strict';
@@ -469,6 +469,60 @@
       if (rin && !rheld) rtimer = setInterval(function () { rshow(rat + 1); }, 8000);
     }, { threshold: .5 }).observe(rcard);
     rshow(0);
+  }
+
+  /* v165 · Our promises = option A "Four envelopes & letter": the four sealed envelopes as a 2×2 grid filling the
+   * screen; tapping a seal slides a letter up over the grid with that promise, "× Close" and "Next promise →". */
+  var psc = $('#promises'), pseals = psc && $('[data-seals]', psc);
+  if (pseals) {
+    var pls = $$('.seal', pseals);
+    if (pls.length) {
+      psc.classList.add('m-prA');
+      var plede = $('.head .lede', psc); if (plede) plede.textContent = 'What you can expect from Tutee Connect. Tap a seal to open it.';
+      var plet = el('div', 'm-pletter'); plet.setAttribute('role', 'dialog'); plet.setAttribute('aria-modal', 'false'); plet.hidden = true;
+      pseals.appendChild(plet);
+      var pat = 0, plast = null;
+      var pfill = function (i) {
+        pat = (i + pls.length) % pls.length; var s = pls[pat];
+        plet.setAttribute('aria-label', 'Promise ' + $('.wax', s).textContent + ': ' + $('b', s).textContent);
+        plet.innerHTML = '<span class="wax" aria-hidden="true">' + $('.wax', s).textContent + '</span><h3>' + $('b', s).innerHTML + '</h3><p>' + $('.seal-body', s).innerHTML + '</p>' +
+          '<div class="m-plnav"><button type="button" class="cl" data-pl="x">× Close</button><button type="button" data-pl="n">Next promise →</button></div>';
+        pls.forEach(function (o, k) { o.setAttribute('aria-expanded', k === pat); });
+      };
+      var popen = function (i) { plast = pls[i]; pfill(i); plet.hidden = false; requestAnimationFrame(function () { plet.classList.add('m-on'); var c = $('[data-pl="x"]', plet); if (c) c.focus({ preventScroll: true }); }); };
+      var pclose = function () { plet.classList.remove('m-on'); pls.forEach(function (o) { o.setAttribute('aria-expanded', 'false'); }); setTimeout(function () { if (!plet.classList.contains('m-on')) plet.hidden = true; }, reduce ? 0 : 450); if (plast) plast.focus({ preventScroll: true }); };
+      // take the tap before the desktop "open in place" handler (testimonials.js) sees it
+      pseals.addEventListener('click', function (e) {
+        var s = e.target.closest('.seal'); if (!s || !pseals.contains(s)) return;
+        e.stopPropagation(); e.preventDefault(); popen(pls.indexOf(s));
+      }, true);
+      plet.addEventListener('click', function (e) { var b = e.target.closest('[data-pl]'); if (!b) return; if (b.getAttribute('data-pl') === 'x') pclose(); else pfill(pat + 1); });
+      d.addEventListener('keydown', function (e) { if (e.key === 'Escape' && plet.classList.contains('m-on')) pclose(); });
+    }
+  }
+
+  /* v166 · Contact = option A "Card, then flip to form": heading, one short line, Call · Email · WhatsApp buttons,
+   * and the free counselling card filling the rest of the screen; tapping it flips it (journeycard.js) into a compact
+   * form with the same fields, "Start my Canada journey" and a short privacy line (full text one tap away). */
+  var csec2 = $('#contact'), cform = csec2 && $('[data-jc]', csec2);
+  if (cform && !cform.classList.contains('jc-inline')) {
+    csec2.classList.add('m-ctA');
+    var clede = $('.lede', csec2); if (clede) clede.textContent = 'A Tutee Connect counsellor turns everything on this page into a plan for you — free, with no obligation.';
+    var clines = $('.contact-lines', csec2);
+    var ctel = function (k) { var a = $('a[data-nap="' + k + '"]', clines); return a ? a.getAttribute('href') : '#'; };
+    var cmail = $('a[href^="mailto:"]', clines), cwa = $('a[data-nap-wa]', clines);
+    var cp = el('div', 'm-cpills',
+      '<a data-only="in" href="' + ctel('chennai') + '"><i aria-hidden="true">✆</i>Call</a><a data-only="ae" href="' + ctel('dubai') + '"><i aria-hidden="true">✆</i>Call</a>' +
+      '<a href="' + (cmail ? cmail.getAttribute('href') : 'mailto:info@tuteeconnect.com') + '"><i aria-hidden="true">✉</i>Email</a>' +
+      '<a class="m-cwa" href="' + (cwa ? cwa.getAttribute('href') : 'https://wa.me/917358364959') + '" target="_blank" rel="noopener"><i aria-hidden="true">●</i>WhatsApp</a>');
+    if (clines) clines.parentNode.insertBefore(cp, clines.nextSibling);
+    var cfine = $('.fine', cform);
+    if (cfine) {
+      cfine.id = cfine.id || 'm-cfine-full';
+      var cshort = el('p', 'm-cfine', 'A counselling card, not a government document. We use these details only to contact you about studying in Canada. <button type="button" aria-expanded="false" aria-controls="' + cfine.id + '">How we use them</button>');
+      cfine.parentNode.insertBefore(cshort, cfine);
+      $('button', cshort).addEventListener('click', function () { var on = cform.classList.toggle('m-fine-on'); this.setAttribute('aria-expanded', on); this.textContent = on ? 'Hide details' : 'How we use them'; });
+    }
   }
 
   /* footer: phone layout is CSS only (v146, same as the Germany page footer) */
