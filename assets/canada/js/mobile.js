@@ -160,7 +160,7 @@
     var ucue = el('p', 'm-u-cue', '→ Swipe the list for all universities');
     var uopen = el('button', 'm-u-open', '<span></span><i aria-hidden="true">↑</i>'); uopen.type = 'button';
     var umore = el('a', 'm-u-more', '<span><b>1,135</b>Search every designated institution</span><i aria-hidden="true">↗</i>'); umore.href = './explore-universities.html';
-    uwrap.appendChild(ucue); uwrap.appendChild(uopen); uwrap.appendChild(umore);
+    uwrap.appendChild(ucue); uwrap.appendChild(uopen); // v171: the full "1,135 · Explore universities" banner sits under the box instead of umore
     // profile card → bottom sheet (same pattern as the city dossier)
     var uveil = el('div', 'm-veil'); d.body.appendChild(uveil);
     var ux = el('button', 'm-x', '×'); ux.type = 'button'; ux.setAttribute('aria-label', 'Close the university profile');
@@ -202,12 +202,12 @@
     nav.appendChild(back); nav.appendChild(bd); nav.appendChild(next); bld.appendChild(nav);
     var again = el('button', 'tlink m-again', 'Change my answers'); again.type = 'button';
     res.parentNode.insertBefore(again, res);
-    var NEXT = ['Next: study area →', 'Next: region →', 'See my pathway →'];
+    var NEXT = ['Next: study area', 'Next: region', 'See my pathway']; // v171: arrow in the same circle as every other button
     var go = function (i) {
       at = i; var done = i >= steps.length;
       steps.forEach(function (s, k) { s.classList.toggle('m-on', k === i); });
       bld.classList.toggle('m-done', done); res.classList.toggle('m-show', done); again.classList.toggle('m-show', done);
-      back.style.visibility = 'visible'; back.classList.toggle('m-hide', !(i > 0 && !done)); next.textContent = NEXT[Math.min(i, 2)];
+      back.style.visibility = 'visible'; back.classList.toggle('m-hide', !(i > 0 && !done)); next.innerHTML = NEXT[Math.min(i, 2)] + ' <span class="ar" aria-hidden="true">→</span>';
       setDot(bd, i);
       if (done) res.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
     };
@@ -596,6 +596,30 @@
       $('button', cshort).addEventListener('click', function () { var on = cform.classList.toggle('m-fine-on'); this.setAttribute('aria-expanded', on); this.textContent = on ? 'Hide details' : 'How we use them'; });
     }
   }
+
+  /* v171 · "Explore universities" banner and "Build my shortlist" strip come back on phones, under the one-screen
+   * universities box (they were hidden to keep that box on one screen). */
+  var usec2 = $('#universities'), udir = usec2 && $('.dir-cta', usec2);
+  if (udir) {
+    var uafter = el('div', 'm-u-after'), umini = $('.mini-cta', usec2);
+    uafter.appendChild(udir); if (umini) uafter.appendChild(umini);
+    usec2.appendChild(uafter);
+  }
+
+  /* v171 · Arrows: the arrow inside every round button/circle is drawn as the same SVG (text arrows "→ ↑ ↗ ←" sat
+   * off-centre and at different weights, especially on iPhone). Runs again when cards re-render. */
+  var ARW = { '→': 'M5 12h14M13 6l6 6-6 6', '↑': 'M12 19V5M6 11l6-6 6 6', '↗': 'M7 17L17 7M9 7h8v8', '←': 'M19 12H5M11 6l-6 6 6 6', '↓': 'M12 5v14M6 13l6 6 6-6' };
+  var arrowSel = '.ar:not(.btn .ar), .m-pc-go i, .m-u-open i, .m-u-more i, .m-fq-open i, .m-jnext i, .m-rnav button, .m-jnav button, .m-pnav button, .wdots button, .m-arw-box, .jc-tap i, .hx-cta i, .hdr-arr, .chkbar i, .m-ltg + .x';
+  var svgArrows = function (root) {
+    $$(arrowSel, root || d).forEach(function (n) {
+      if (n.querySelector('svg') || n.closest('.btn')) return; // .btn arrows are drawn by CSS (royal.css .btn .ar)
+      var ch = (n.textContent || '').trim(); if (!ARW[ch]) return;
+      n.innerHTML = '<svg class="m-arw" viewBox="0 0 24 24" aria-hidden="true"><path d="' + ARW[ch] + '"/></svg>';
+      n.classList.add('m-arwbox');
+    });
+  };
+  svgArrows();
+  var aq = 0; new MutationObserver(function () { if (!aq) aq = requestAnimationFrame(function () { aq = 0; svgArrows(); }); }).observe(d.body, { childList: true, subtree: true });
 
   /* footer: phone layout is CSS only (v146, same as the Germany page footer) */
 })();
