@@ -3,7 +3,7 @@
  *   5B → v150 postcard deck (one screen) · 6A → v154 universities map & list (one screen) · 7A pathway one question at a time · 8A callback (tighter)
  *   9C → v158 admissions two swipe cards (one screen) · 10B → v160 journey stepper & detail · 11A work figures (unchanged) · 13B → v161 permit numbered steps & card
  *   14B → v161 careers stage list · 15A → v161 family topic tabs · 16A seasons → v162 season panel & topic sheet · 17A FAQ chat first → v163 one screen + answers sheet
- *   18C one review with arrows · 20A card first (unchanged) · footer: Germany design (v146)
+ *   18C → v164 one plain review card · 20A card first (unchanged) · footer: Germany design (v146)
  * Sections 3 and 19 keep their earlier design; 12 (scholarships) → v160 roman-numeral tabs. Phones only (≤760px); tablet and desktop are untouched.
  * Styles: the "v145 phones" block at the end of royal.css. */
 (function () {
@@ -433,22 +433,42 @@
     });
   }
 
-  /* 18C · reviews: one review at a time with arrows and dots */
-  var fb = $('[data-fb]');
-  if (fb) {
-    var gate = $('[data-fb-gate]', fb), rows = function () { return $$('.fb-row', fb); };
-    var bar = el('div', 'm-rv'), pv = el('button', 'm-arw', '←'), nx = el('button', 'm-arw', '→');
-    pv.type = nx.type = 'button'; pv.setAttribute('aria-label', 'Previous review'); nx.setAttribute('aria-label', 'Next review');
-    var rd = el('div', 'm-dots'); bar.appendChild(pv); bar.appendChild(rd); bar.appendChild(nx); gate.parentNode.insertBefore(bar, gate.nextSibling);
-    var cur = function () { var r = rows(); for (var i = 0; i < r.length; i++) if (r[i].classList.contains('on')) return i; return 0; };
-    var sync = function () { if (!rd.children.length && rows().length) dots(rd, rows().length); setDot(rd, cur()); };
-    var step = function (k) { var r = rows(); if (!r.length) return; r[(cur() + k + r.length) % r.length].click(); sync(); };
-    pv.addEventListener('click', function () { step(-1); }); nx.addEventListener('click', function () { step(1); });
-    new MutationObserver(sync).observe(fb, { attributes: true, subtree: true, attributeFilter: ['class'] });
-    var gx = null; // swipe the review card sideways
-    gate.addEventListener('touchstart', function (e) { gx = e.touches[0].clientX; }, { passive: true });
-    gate.addEventListener('touchend', function (e) { if (gx === null) return; var dx = e.changedTouches[0].clientX - gx; gx = null; if (Math.abs(dx) > 50) step(dx < 0 ? 1 : -1); }, { passive: true });
-    sync();
+  /* v164 · Student reviews = option A "One review card" (picked on the "Canada student reviews — simple designs"
+   * artifact): one plain card per Google review (quote mark, words exactly as on Google, name, programme, stars),
+   * ← → / swipe / dots, changes on its own every 8 s until touched. Same card size for every review. One screen. */
+  var rsec = $('#testimonials'), RV = window.__STORIES;
+  if (rsec && RV && RV.length) {
+    rsec.classList.add('m-rvA');
+    var rhead = $('.head', rsec), rfoot = $('.pc-foot', rsec), gl = $('.fb-foot a', rsec);
+    var rrate = el('p', 'm-rrate', '<b><i aria-hidden="true">★</i> 4.8</b> from 99 Google reviews · Dec 2026');
+    rhead.parentNode.insertBefore(rrate, rhead.nextSibling);
+    var rcard = el('article', 'm-rcard'); rcard.setAttribute('aria-live', 'polite'); rcard.setAttribute('aria-roledescription', 'review');
+    var rnav = el('div', 'm-rnav', '<button type="button" data-rv="-1" aria-label="Previous review">←</button><div class="m-dots"></div><button type="button" class="nx" data-rv="1" aria-label="Next review">→</button>');
+    var rdots = dots($('.m-dots', rnav), RV.length);
+    var fbEl = $('[data-fb]', rsec); fbEl.parentNode.insertBefore(rcard, fbEl); fbEl.parentNode.insertBefore(rnav, fbEl);
+    if (rfoot && gl) { var ga = gl.cloneNode(true); ga.removeAttribute('style'); ga.textContent = 'Read all on Google ↗'; rfoot.appendChild(d.createTextNode(' ')); rfoot.appendChild(ga); }
+    var resc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+    var rstars = function (n) { n = Math.max(0, Math.min(5, n | 0)); return '<span class="m-rst" aria-label="' + n + ' out of 5 stars">' + '★'.repeat(n) + '<span>' + '★'.repeat(5 - n) + '</span></span>'; };
+    var rat = 0, rheld = false, rtimer = 0, rin = false;
+    var rshow = function (i) {
+      rat = (i + RV.length) % RV.length; var s = RV[rat];
+      var ini = s.name.split(' ').map(function (w) { return w[0]; }).join('').slice(0, 2).toUpperCase();
+      rcard.innerHTML = '<span class="m-rqm" aria-hidden="true">“</span><blockquote class="m-rtx">' + resc(s.quote) + '</blockquote>' +
+        '<div class="m-rft"><div class="m-rwho"><span class="m-rav" aria-hidden="true">' + resc(ini) + '</span><div><b>' + resc(s.name) + '</b><small>' + resc(s.programme) + '</small></div></div>' +
+        '<div class="m-rg">' + rstars(s.stars) + '<small>Google · ' + resc(s.when) + '</small></div></div>';
+      setDot(rdots, rat);
+    };
+    var rstop = function () { rheld = true; clearInterval(rtimer); };
+    rnav.addEventListener('click', function (e) { var b = e.target.closest('[data-rv]'); if (b) { rstop(); rshow(rat + +b.getAttribute('data-rv')); } });
+    rdots.addEventListener('click', function (e) { var k = $$('i', rdots).indexOf(e.target); if (k > -1) { rstop(); rshow(k); } });
+    var rx = null;
+    rcard.addEventListener('touchstart', function (e) { rx = e.touches[0].clientX; rstop(); }, { passive: true });
+    rcard.addEventListener('touchend', function (e) { if (rx === null) return; var dx = e.changedTouches[0].clientX - rx; rx = null; if (Math.abs(dx) > 50) rshow(rat + (dx < 0 ? 1 : -1)); }, { passive: true });
+    if (!reduce && 'IntersectionObserver' in window) new IntersectionObserver(function (es) {
+      rin = es[0].isIntersecting; clearInterval(rtimer);
+      if (rin && !rheld) rtimer = setInterval(function () { rshow(rat + 1); }, 8000);
+    }, { threshold: .5 }).observe(rcard);
+    rshow(0);
   }
 
   /* footer: phone layout is CSS only (v146, same as the Germany page footer) */

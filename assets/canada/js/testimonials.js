@@ -26,6 +26,7 @@
     { name: 'Baktho', stars: 5, when: '3 weeks ago', fromCode: 'TC', from: 'Tutee Connect', to: 'United Kingdom', toCode: 'UK', prog: 'RUSSELL', programme: 'Russell Group university',
       quote: 'Unlike other consultancies tutee does not have country and uniwise restrictions. … they even had their members conduct mock interviews for any visa related interviews that might happen. … From the start of it all till i got my visa and even further beyond, tutee was absolutely worth the investment for me.' }
   ];
+  window.__STORIES = STORIES; // phones (mobile.js v164) build the one-card layout from these
   var RESERVED = 'This seat is reserved for a Tutee Connect student now studying in Canada. Their story boards here only once they approve every word.';
 
   /* sealed promises below the board */
