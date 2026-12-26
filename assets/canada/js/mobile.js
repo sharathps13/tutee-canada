@@ -203,7 +203,7 @@
       at = i; var done = i >= steps.length;
       steps.forEach(function (s, k) { s.classList.toggle('m-on', k === i); });
       bld.classList.toggle('m-done', done); res.classList.toggle('m-show', done); again.classList.toggle('m-show', done);
-      back.style.visibility = i > 0 && !done ? 'visible' : 'hidden'; next.textContent = NEXT[Math.min(i, 2)];
+      back.style.visibility = 'visible'; back.classList.toggle('m-hide', !(i > 0 && !done)); next.textContent = NEXT[Math.min(i, 2)];
       setDot(bd, i);
       if (done) res.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
     };
@@ -229,6 +229,36 @@
     ag.addEventListener('scroll', function () { var i = aAt(); $$('i', adots).forEach(function (x, k) { x.classList.toggle('on', k === i); }); }, { passive: true });
     adots.addEventListener('click', function (e) { var t = e.target.closest('[data-to]'); if (t) ag.scrollTo({ left: +t.getAttribute('data-to') * (areq.offsetWidth + 10), behavior: reduce ? 'auto' : 'smooth' }); });
   }
+
+  /* v169 · Admissions cards fill their space: start with every line shown and the text grown (up to 1.3×); only if
+   * that doesn't fit, shrink back and clamp the lines (4 → 1), then drop the "Watch for" note. Re-fits when the level,
+   * intake or year changes. */
+  $$('#admissions.m-adm .adm-req, #admissions.m-adm .adm-plan').forEach(function (card) {
+    card.classList.add('m-fit');
+    var over = function () { return card.scrollHeight > card.clientHeight + 4; }; // a few px is only the card's own bottom padding
+    var busy = false;
+    var fit = function () {
+      if (busy || !card.clientHeight) return; busy = true;
+      card.style.setProperty('--af', 1);
+      // full lines + "Watch for" → full lines without it → fewer lines per point
+      var tries = [[99, 1, 1], [99, 0, 1], [99, 0, .95], [99, 0, .9], [3, 0, .95], [2, 0, 1], [2, 0, .92], [1, 0, 1], [1, 0, .9], [1, 0, .85]], k = 0;
+      for (; k < tries.length; k++) {
+        card.style.setProperty('--cl', tries[k][0]); card.style.setProperty('--af', tries[k][2]);
+        card.classList.toggle('m-now', !!tries[k][1]); card.classList.toggle('m-nowatch', !tries[k][1]);
+        if (!over()) break;
+      }
+      if (k <= 1 && !over()) {
+        var f = 1; while (f < 1.3) { card.style.setProperty('--af', (f + .03).toFixed(2)); if (over()) break; f += .03; }
+        card.style.setProperty('--af', f.toFixed(2));
+      }
+      setTimeout(function () { busy = false; }, 0);
+    };
+    var q = 0, later = function () { if (!q) q = requestAnimationFrame(function () { q = 0; fit(); }); };
+    new MutationObserver(later).observe(card, { childList: true, subtree: true, characterData: true });
+    addEventListener('resize', later); if (d.fonts && d.fonts.ready) d.fonts.ready.then(later);
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { if (es[0].isIntersecting) later(); }).observe(card);
+    later();
+  });
 
   /* v160 · Journey = option B "Stepper & detail": the eight stages as numbered dots on a line (finished ones lit),
    * one stage explained in the card below, ← → to move. One screen. */
@@ -354,7 +384,7 @@
     var ctabs = $$('[data-cr-i]', cr), cpanel = $('[data-cr-panel]', cr), cacc = el('ol', 'm-cacc');
     ctabs.forEach(function (t, i) {
       t.click();
-      var li = el('li', i === 0 ? 'm-open' : '', '<button type="button" aria-expanded="' + (i === 0) + '"><span class="m-cn">' + (i + 1) + '</span><b>' + ($('b', t) || {}).textContent + '</b><small>' + ($('small', t) || {}).textContent + '</small><span class="m-cpm" aria-hidden="true">+</span></button><div class="m-cex">' + cpanel.innerHTML + '</div>');
+      var li = el('li', '', '<button type="button" aria-expanded="false"><span class="m-cn">' + (i + 1) + '</span><b>' + ($('b', t) || {}).textContent + '</b><small>' + ($('small', t) || {}).textContent + '</small><span class="m-cpm" aria-hidden="true">+</span></button><div class="m-cex">' + cpanel.innerHTML + '</div>');
       cacc.appendChild(li);
     });
     ctabs[0].click();
