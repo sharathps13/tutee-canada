@@ -3,7 +3,7 @@
  *   5B → v150 postcard deck (one screen) · 6A → v154 universities map & list (one screen) · 7A pathway one question at a time · 8A callback (tighter)
  *   9C → v158 admissions two swipe cards (one screen) · 10B → v160 journey stepper & detail · 11A work figures (unchanged) · 13B → v161 permit numbered steps & card
  *   14B → v161 careers stage list · 15A → v161 family topic tabs · 16A seasons → v162 season panel & topic sheet · 17A FAQ chat first → v163 one screen + answers sheet
- *   18C → v164 one plain review card · 20A card first → v166 one-screen card that flips to a compact form · footer: Germany design (v146)
+ *   18C → v177 departures board + boarding card · 20A card first → v166 one-screen card that flips to a compact form · footer: Germany design (v146)
  * Sections 3 and 19 keep their earlier design (19 promises → v165 2×2 envelopes & letter); 12 (scholarships) → v160 roman-numeral tabs. Phones only (≤760px); tablet and desktop are untouched.
  * Styles: the "v145 phones" block at the end of royal.css. */
 (function () {
@@ -523,41 +523,35 @@
     });
   }
 
-  /* v164 · Student reviews = option A "One review card" (picked on the "Canada student reviews — simple designs"
-   * artifact): one plain card per story (quote mark, the student's words, portrait, name, programme, stars if given, where it came from),
-   * ← → / swipe / dots, changes on its own every 8 s until touched. Same card size for every review. One screen. */
-  var rsec = $('#testimonials'), RV = window.__STORIES;
-  if (rsec && RV && RV.length) {
-    rsec.classList.add('m-rvA');
-    var rhead = $('.head', rsec), rfoot = $('.pc-foot', rsec), gl = $('.fb-foot a', rsec);
-    var rrate = el('p', 'm-rrate', '<b><i aria-hidden="true">★</i> 4.8</b> from 99 Google reviews · Dec 2026');
-    rhead.parentNode.insertBefore(rrate, rhead.nextSibling);
-    var rcard = el('article', 'm-rcard'); rcard.setAttribute('aria-live', 'polite'); rcard.setAttribute('aria-roledescription', 'review');
-    var rnav = el('div', 'm-rnav', '<button type="button" data-rv="-1" aria-label="Previous review">←</button><div class="m-dots"></div><button type="button" class="nx" data-rv="1" aria-label="Next review">→</button>');
-    var rdots = dots($('.m-dots', rnav), RV.length);
-    var fbEl = $('[data-fb]', rsec); fbEl.parentNode.insertBefore(rcard, fbEl); fbEl.parentNode.insertBefore(rnav, fbEl);
+  /* v177 · Student stories = the desktop departures board, fitted to one phone screen: a dark board with the seven
+   * portraits to tap and one split-flap line for the chosen student, and the boarding card with their story below.
+   * testimonials.js runs it (letters, typing, stamp, clock, auto-advance); here only the rating line, the source link
+   * and swiping the card. Replaces the plain card of v164. */
+  var rsec = $('#testimonials'), rfb = rsec && $('[data-fb]', rsec);
+  if (rfb && $('.fb-row', rfb)) {
+    rsec.classList.add('m-rvA', 'm-rvB');
+    var rfoot = $('.pc-foot', rsec), gl = $('.fb-foot a', rsec), rgate = $('[data-fb-gate]', rfb), rrows = $$('.fb-row', rfb);
+    var rclock = $('[data-fb-clock]', rfb);
+    rclock.parentNode.insertBefore(el('span', 'm-rtop', '<i aria-hidden="true">★</i> <b>4.8</b> <span>on Google (99)</span>'), rclock);
+    if (rfoot) rfoot.firstChild.textContent = 'Saigayathri’s review is from Google (shortened); the others were shared directly with us. Portraits are illustrations. Experiences vary; institutions and governments decide.';
     if (rfoot && gl) { var ga = gl.cloneNode(true); ga.removeAttribute('style'); ga.textContent = 'Read our Google reviews ↗'; rfoot.appendChild(d.createTextNode(' ')); rfoot.appendChild(ga); }
-    var resc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
-    var rstars = function (n) { n = Math.max(0, Math.min(5, n | 0)); return '<span class="m-rst" aria-label="' + n + ' out of 5 stars">' + '★'.repeat(n) + '<span>' + '★'.repeat(5 - n) + '</span></span>'; };
-    var rat = 0, rheld = false, rtimer = 0, rin = false;
-    var rshow = function (i) {
-      rat = (i + RV.length) % RV.length; var s = RV[rat];
-      rcard.innerHTML = '<span class="m-rqm" aria-hidden="true">“</span><blockquote class="m-rtx">' + resc(s.quote) + '</blockquote>' +
-        '<div class="m-rft"><div class="m-rwho"><img class="m-rface" src="' + s.img + '" alt="" width="190" height="190" decoding="async"><div><b>' + resc(s.name) + '</b><small>' + resc(s.programme) + '</small></div></div>' +
-        '<div class="m-rg">' + (s.stars ? rstars(s.stars) : '') + '<small>' + (s.source === 'google' ? 'Google · ' + resc(s.when) : 'Student story') + '</small></div></div>';
-      setDot(rdots, rat);
+    // one text size for all seven stories: the largest at which the longest still fits the card (then it scrolls)
+    var rq = $('[data-fb-q]', rfb), rfit = function () {
+      if (!rq.clientHeight) return;
+      var g = rq.cloneNode(false), z = 17.5, h; g.removeAttribute('data-fb-q'); g.classList.add('done', 'm-rghost'); g.style.width = rq.offsetWidth + 'px'; rgate.appendChild(g);
+      do { z -= .5; g.style.setProperty('--rq', z + 'px'); h = 0; (window.__STORIES || []).forEach(function (s) { g.textContent = s.quote; h = Math.max(h, g.offsetHeight); }); } while (h > rq.clientHeight && z > 13.5);
+      g.remove(); rq.style.setProperty('--rq', z + 'px');
     };
-    var rstop = function () { rheld = true; clearInterval(rtimer); };
-    rnav.addEventListener('click', function (e) { var b = e.target.closest('[data-rv]'); if (b) { rstop(); rshow(rat + +b.getAttribute('data-rv')); } });
-    rdots.addEventListener('click', function (e) { var k = $$('i', rdots).indexOf(e.target); if (k > -1) { rstop(); rshow(k); } });
-    var rx = null;
-    rcard.addEventListener('touchstart', function (e) { rx = e.touches[0].clientX; rstop(); }, { passive: true });
-    rcard.addEventListener('touchend', function (e) { if (rx === null) return; var dx = e.changedTouches[0].clientX - rx; rx = null; if (Math.abs(dx) > 50) rshow(rat + (dx < 0 ? 1 : -1)); }, { passive: true });
-    if (!reduce && 'IntersectionObserver' in window) new IntersectionObserver(function (es) {
-      rin = es[0].isIntersecting; clearInterval(rtimer);
-      if (rin && !rheld) rtimer = setInterval(function () { rshow(rat + 1); }, 8000);
-    }, { threshold: .5 }).observe(rcard);
-    rshow(0);
+    rfit(); addEventListener('resize', rfit); if (d.fonts && d.fonts.ready) d.fonts.ready.then(rfit);
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { if (es[0].isIntersecting) rfit(); }).observe(rfb);
+    var rx = null, ry = 0;
+    rgate.addEventListener('touchstart', function (e) { rx = e.touches[0].clientX; ry = e.touches[0].clientY; }, { passive: true });
+    rgate.addEventListener('touchend', function (e) {
+      if (rx === null) return; var dx = e.changedTouches[0].clientX - rx, dy = e.changedTouches[0].clientY - ry; rx = null;
+      if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy)) return;
+      var at = 0; rrows.forEach(function (r, k) { if (r.classList.contains('on')) at = k; });
+      rrows[(at + (dx < 0 ? 1 : -1) + rrows.length) % rrows.length].click();
+    }, { passive: true });
   }
 
   /* v165 · Our promises = option A "Four envelopes & letter": the four sealed envelopes as a 2×2 grid filling the

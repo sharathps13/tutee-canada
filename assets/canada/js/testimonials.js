@@ -33,7 +33,7 @@
     { name: 'Rahul', source: 'direct', img: './assets/img/students/rahul.webp', fromCode: 'TC', from: 'Tutee Connect', to: 'Canada', toCode: 'CAN', prog: 'COMP SCI', programme: 'Master\'s in Computer Science, Canada',
       quote: 'Planning to study abroad for the first time was quite overwhelming for me. Tutee Connect helped me understand everything from university applications and documentation to study permit preparation and accommodation. I particularly liked how approachable the team was throughout the process. I\'m really grateful for their time, patience and guidance.' }
   ];
-  window.__STORIES = STORIES; // phones (mobile.js v164) build the one-card layout from these
+  window.__STORIES = STORIES; // mobile.js v177 sizes the phone text to the longest story
   var RESERVED = 'This seat is reserved for a Tutee Connect student now studying in Canada. Their story boards here only once they approve every word.';
 
   /* sealed promises below the board */
@@ -118,6 +118,7 @@
     rows.forEach(function (row, k) { row.classList.toggle('on', k === i); row.setAttribute('aria-pressed', k === i); });
     gate.classList.remove('swap'); void gate.offsetWidth; gate.classList.add('swap');
     details(i);
+    if (!reduce && innerWidth <= 760) flap(rows[i], 0); // phones show only the chosen flight's letters
     var text = r ? 'Fly from ' + s.from + ' to ' + s.to + ' for ' + s.pl + '. Seats for the September 2027 intake are open now — book a free counselling call and your story could board here next.' : s.quote; clearTimeout(typer);
     if (reduce) { q.textContent = text; return; }
     q.textContent = ''; q.classList.remove('done'); var k = 0;
