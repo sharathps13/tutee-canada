@@ -524,7 +524,7 @@
   }
 
   /* v164 · Student reviews = option A "One review card" (picked on the "Canada student reviews — simple designs"
-   * artifact): one plain card per Google review (quote mark, words exactly as on Google, name, programme, stars),
+   * artifact): one plain card per story (quote mark, the student's words, portrait, name, programme, stars if given, where it came from),
    * ← → / swipe / dots, changes on its own every 8 s until touched. Same card size for every review. One screen. */
   var rsec = $('#testimonials'), RV = window.__STORIES;
   if (rsec && RV && RV.length) {
@@ -536,16 +536,15 @@
     var rnav = el('div', 'm-rnav', '<button type="button" data-rv="-1" aria-label="Previous review">←</button><div class="m-dots"></div><button type="button" class="nx" data-rv="1" aria-label="Next review">→</button>');
     var rdots = dots($('.m-dots', rnav), RV.length);
     var fbEl = $('[data-fb]', rsec); fbEl.parentNode.insertBefore(rcard, fbEl); fbEl.parentNode.insertBefore(rnav, fbEl);
-    if (rfoot && gl) { var ga = gl.cloneNode(true); ga.removeAttribute('style'); ga.textContent = 'Read all on Google ↗'; rfoot.appendChild(d.createTextNode(' ')); rfoot.appendChild(ga); }
+    if (rfoot && gl) { var ga = gl.cloneNode(true); ga.removeAttribute('style'); ga.textContent = 'Read our Google reviews ↗'; rfoot.appendChild(d.createTextNode(' ')); rfoot.appendChild(ga); }
     var resc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
     var rstars = function (n) { n = Math.max(0, Math.min(5, n | 0)); return '<span class="m-rst" aria-label="' + n + ' out of 5 stars">' + '★'.repeat(n) + '<span>' + '★'.repeat(5 - n) + '</span></span>'; };
     var rat = 0, rheld = false, rtimer = 0, rin = false;
     var rshow = function (i) {
       rat = (i + RV.length) % RV.length; var s = RV[rat];
-      var ini = s.name.split(' ').map(function (w) { return w[0]; }).join('').slice(0, 2).toUpperCase();
       rcard.innerHTML = '<span class="m-rqm" aria-hidden="true">“</span><blockquote class="m-rtx">' + resc(s.quote) + '</blockquote>' +
-        '<div class="m-rft"><div class="m-rwho"><span class="m-rav" aria-hidden="true">' + resc(ini) + '</span><div><b>' + resc(s.name) + '</b><small>' + resc(s.programme) + '</small></div></div>' +
-        '<div class="m-rg">' + rstars(s.stars) + '<small>Google · ' + resc(s.when) + '</small></div></div>';
+        '<div class="m-rft"><div class="m-rwho"><img class="m-rface" src="' + s.img + '" alt="" width="190" height="190" decoding="async"><div><b>' + resc(s.name) + '</b><small>' + resc(s.programme) + '</small></div></div>' +
+        '<div class="m-rg">' + (s.stars ? rstars(s.stars) : '') + '<small>' + (s.source === 'google' ? 'Google · ' + resc(s.when) : 'Student story') + '</small></div></div>';
       setDot(rdots, rat);
     };
     var rstop = function () { rheld = true; clearInterval(rtimer); };

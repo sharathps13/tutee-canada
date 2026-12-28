@@ -5240,3 +5240,28 @@ html.at-footer .tai:not(.open){opacity:1}
   html.m145 .m-trust-wrap .ht-t em{color:rgba(214,232,241,.7)!important;font-size:12px!important}
   html.m145 .m-trust-wrap .ht-ar{flex:none;width:32px!important;height:32px!important;border-radius:50%!important;display:inline-grid!important;place-items:center!important;background:rgba(255,255,255,.1)!important;color:#fff!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)!important;transform:none!important}
 }
+
+/* ===== v176 — Student stories: illustrated portraits, seven flights, board fills its height ===== */
+.fb-board{display:flex;flex-direction:column}
+.fb-rows{flex:1 1 auto;grid-auto-rows:1fr}
+.fb-head,.fb-row{grid-template-columns:44px 52px 196px minmax(0,1fr) 74px!important;gap:10px}
+.fb-c b{width:16px;font-size:13.5px}
+.fb-c.hide-s,.fb-head span:nth-child(4){display:flex!important}
+.fb-row{padding:5px 12px!important;min-height:54px}
+.fb-face{display:block;width:44px;height:44px;object-fit:contain;transition:transform .3s var(--ease)}
+.fb-row.on .fb-face,.fb-row:hover .fb-face{transform:scale(1.1)}
+.fb-st{letter-spacing:.1em!important}
+.fb-av{width:76px!important;height:76px!important;border-radius:0!important;background:none!important;overflow:visible!important}
+.fb-av img{object-fit:contain!important}
+.fb-gate.swap .fb-av img{animation:fbFace .6s .1s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes fbFace{from{opacity:0;transform:translateY(10px) scale(.8)}}
+.fb-q{font-size:clamp(17px,1.45vw,20px)!important}
+.fb-stamp{top:24px!important;bottom:auto!important;right:24px!important;transform:rotate(-5deg)!important;letter-spacing:.12em!important}
+@media(min-width:1100px) and (max-width:1330px){.fb-head,.fb-row{grid-template-columns:44px 46px 174px minmax(0,1fr) 70px!important}.fb-c b{width:14px;font-size:12px}}
+.fb-who{min-height:84px}.fb-who small{display:block;white-space:pre-line;line-height:1.45!important}
+@media(max-width:760px){.m-rface{flex:none;width:52px;height:52px;object-fit:contain}}
+@media(prefers-reduced-motion:reduce){.fb-face{transition:none}}
+@media(min-width:1331px) and (max-width:1420px){.fb-head,.fb-row{grid-template-columns:44px 49px 185px minmax(0,1fr) 70px!important;gap:9px}.fb-c b{width:15px;font-size:13px}}
+.tai-fab img{border-radius:50%} /* desktop AI button: the logo's white corners poked out of the circle */
+@media(min-width:1241px) and (max-width:1330px){.fb-head,.fb-row{grid-template-columns:44px 43px 163px minmax(0,1fr) 64px!important;gap:8px}.fb-c b{width:13px;font-size:11.5px}}
+@media(min-width:1181px) and (max-width:1330px){.hdr .nav>a,.hdr .nav-dd>a{padding:10px 9px!important;font-size:14px!important}} /* "FAQ" touched the Free Counselling button */
