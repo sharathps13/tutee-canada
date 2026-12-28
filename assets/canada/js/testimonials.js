@@ -14,7 +14,8 @@
   /* v176 · Seven student stories supplied by Tutee Connect (28 Dec 2026).
    * source 'google' = copied word for word from the Google Business Profile (shortened with "…", never reworded);
    * source 'direct' = the student's feedback given straight to Tutee Connect — never label these as Google reviews.
-   * stars only where the student gave a rating: leave it out rather than guess.
+   * stars = the rating the student gave (5 for the direct ones, confirmed by Tutee Connect on 28 Dec 2026; Saigayathri's
+   * public Google rating is 4). Leave stars out for a student who gave no rating: the board then says "Story".
    * The portraits are illustrations, not photos of the students (the page says so under the reviews). */
   var GOOGLE = 'https://maps.google.com/?cid=12091049584855982803';
   var STORIES = [
@@ -22,15 +23,15 @@
       quote: 'I would like to express my heartfelt gratitude to the entire team for their constant support and guidance throughout my Canada study permit journey. … My sincere appreciation to Karthikeyan for helping me with college selection, the application process, and education loan assistance. … I\'m extremely happy to have received my passport submission request from IRCC, and I\'m grateful to everyone who played a part in making this journey possible.' },
     { name: 'Jude Morris', source: 'direct', stars: 5, img: './assets/img/students/jude-morris.webp', fromCode: 'TC', from: 'Tutee Connect', to: 'Vancouver, Canada', toCode: 'CAN', prog: 'LEADERSHIP', programme: 'MA in Leadership (Healthcare), Vancouver',
       quote: 'Having already completed my master\'s in the UK, pursuing another master\'s in Canada was quite challenging. The Tutee Connect team understood my situation and handled my application with great care. A special thanks to Sasi Kumar, Kaniska and Rojashree for their constant support. I\'m genuinely grateful to the entire team for helping me prepare for my next chapter in Vancouver.' },
-    { name: 'Preethi Arumugam', source: 'direct', img: './assets/img/students/preethi-arumugam.webp', fromCode: 'TC', from: 'Tutee Connect', to: 'Canada', toCode: 'CAN', prog: 'POSTGRAD', programme: 'Postgraduate studies, Canada',
+    { name: 'Preethi Arumugam', source: 'direct', stars: 5, img: './assets/img/students/preethi-arumugam.webp', fromCode: 'TC', from: 'Tutee Connect', to: 'Canada', toCode: 'CAN', prog: 'POSTGRAD', programme: 'Postgraduate studies, Canada',
       quote: 'I\'m really happy with my experience with Tutee Connect. Right from the beginning, my dedicated coordinator took care of the application process and made everything much simpler for me. I\'m happy to be pursuing my postgraduate studies in Canada. Thank you to the entire team for all the support.' },
-    { name: 'Saravana Kumar', source: 'direct', img: './assets/img/students/saravana-kumar.webp', fromCode: 'TC', from: 'Tutee Connect', to: 'Canada', toCode: 'CAN', prog: 'ADMISSION', programme: 'Admission & visa assistance, Canada',
+    { name: 'Saravana Kumar', source: 'direct', stars: 5, img: './assets/img/students/saravana-kumar.webp', fromCode: 'TC', from: 'Tutee Connect', to: 'Canada', toCode: 'CAN', prog: 'ADMISSION', programme: 'Admission & visa assistance, Canada',
       quote: 'I was quite concerned about my application because I had a previous Canadian visa rejection. Despite that, the Tutee Connect processing team helped me obtain my college offer and visa. I sincerely appreciate their efforts, dedication and assistance throughout the process.' },
-    { name: 'Aditya', source: 'direct', img: './assets/img/students/aditya.webp', fromCode: 'TC', from: 'Tutee Connect', to: 'Canada', toCode: 'CAN', prog: 'DATA SCI', programme: 'Master\'s in Data Science, Canada',
+    { name: 'Aditya', source: 'direct', stars: 5, img: './assets/img/students/aditya.webp', fromCode: 'TC', from: 'Tutee Connect', to: 'Canada', toCode: 'CAN', prog: 'DATA SCI', programme: 'Master\'s in Data Science, Canada',
       quote: 'Initially, I was very confused about choosing the right university in Canada. What I liked about Tutee Connect was that they took the time to understand my academic background and career interests before suggesting programmes. The team was friendly, patient and always ready to clear my doubts. I really appreciated their personalised approach.' },
-    { name: 'Nandhini', source: 'direct', img: './assets/img/students/nandhini.webp', fromCode: 'TC', from: 'Tutee Connect', to: 'Canada', toCode: 'CAN', prog: 'BUSINESS', programme: 'Postgraduate studies in Business Management, Canada',
+    { name: 'Nandhini', source: 'direct', stars: 5, img: './assets/img/students/nandhini.webp', fromCode: 'TC', from: 'Tutee Connect', to: 'Canada', toCode: 'CAN', prog: 'BUSINESS', programme: 'Postgraduate studies in Business Management, Canada',
       quote: 'My biggest concern about studying in Canada was arranging the finances. The Tutee Connect team patiently explained the education loan process and available funding options. They made everything much easier to understand. I\'m really thankful for their guidance and the way they addressed my concerns without putting any pressure on me.' },
-    { name: 'Rahul', source: 'direct', img: './assets/img/students/rahul.webp', fromCode: 'TC', from: 'Tutee Connect', to: 'Canada', toCode: 'CAN', prog: 'COMP SCI', programme: 'Master\'s in Computer Science, Canada',
+    { name: 'Rahul', source: 'direct', stars: 5, img: './assets/img/students/rahul.webp', fromCode: 'TC', from: 'Tutee Connect', to: 'Canada', toCode: 'CAN', prog: 'COMP SCI', programme: 'Master\'s in Computer Science, Canada',
       quote: 'Planning to study abroad for the first time was quite overwhelming for me. Tutee Connect helped me understand everything from university applications and documentation to study permit preparation and accommodation. I particularly liked how approachable the team was throughout the process. I\'m really grateful for their time, patience and guidance.' }
   ];
   window.__STORIES = STORIES; // mobile.js v177 sizes the phone text to the longest story
