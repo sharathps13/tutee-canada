@@ -590,14 +590,13 @@
   var csec2 = $('#contact'), cform = csec2 && $('[data-jc]', csec2);
   if (cform && !cform.classList.contains('jc-inline')) {
     csec2.classList.add('m-ctA');
-    var clede = $('.lede', csec2); if (clede) clede.textContent = 'A Tutee Connect counsellor turns everything on this page into a plan for you — free, with no obligation.';
+    var clede = $('.lede', csec2); if (clede) clede.textContent = 'After your evaluation, we explain your university options, fees, our services and our charges.';
     var clines = $('.contact-lines', csec2);
-    var ctel = function (k) { var a = $('a[data-nap="' + k + '"]', clines); return a ? a.getAttribute('href') : '#'; };
-    var cmail = $('a[href^="mailto:"]', clines), cwa = $('a[data-nap-wa]', clines);
+    var cmail = $('a[href^="mailto:"]', clines);
+    // v179: the WhatsApp button (.ct-msg) sits above; these are the other ways. region.js points Call at the visitor's office.
     var cp = el('div', 'm-cpills',
-      '<a data-only="in" href="' + ctel('chennai') + '"><i aria-hidden="true">✆</i>Call</a><a data-only="ae" href="' + ctel('dubai') + '"><i aria-hidden="true">✆</i>Call</a>' +
-      '<a href="' + (cmail ? cmail.getAttribute('href') : 'mailto:info@tuteeconnect.com') + '"><i aria-hidden="true">✉</i>Email</a>' +
-      '<a class="m-cwa" href="' + (cwa ? cwa.getAttribute('href') : 'https://wa.me/917358364959') + '" target="_blank" rel="noopener"><i aria-hidden="true">●</i>WhatsApp</a>');
+      '<a href="#callback"><i aria-hidden="true">↺</i>Callback</a><a data-call-main href="#"><i aria-hidden="true">✆</i>Call</a>' +
+      '<a href="' + (cmail ? cmail.getAttribute('href') : 'mailto:info@tuteeconnect.com') + '"><i aria-hidden="true">✉</i>Email</a>');
     if (clines) clines.parentNode.insertBefore(cp, clines.nextSibling);
     var cfine = $('.fine', cform);
     if (cfine) {

@@ -44,6 +44,15 @@
 // env var cannot redirect enquiries somewhere else.
 const MAIL_TO = 'business@tuteeconnect.com';
 
+// v179: both offices share that inbox and the "Canada Leads" tab, so every enquiry says
+// which office must answer it: "DUBAI OFFICE" / "CHENNAI OFFICE" opens the sheet's Lead
+// Source, the email subject (Resend) and the note on the student's name.
+const OFFICES = {
+  Chennai: { region: 'India', timeZone: 'Asia/Kolkata', zone: 'India time' },
+  Dubai: { region: 'UAE', timeZone: 'Asia/Dubai', zone: 'Dubai time' },
+};
+const CONTACT_METHODS = ['WhatsApp', 'Phone call', 'Email'];
+
 const RESEND_ENDPOINT = 'https://api.resend.com/emails';
 const DEFAULT_FROM = 'Tutee Connect Website <enquiries@tuteeconnect.com>';
 
@@ -95,7 +104,9 @@ const KNOWN_FIELDS = new Set(['name', 'email', 'phone', 'phone_number',
   'access_key', 'subject',
   // the Canada form also folds these into `destination` (Level/Intake/Preferred), which the
   // sheet splits into columns — skip them here so the email doesn't list them twice
-  'qualificationLevel', 'targetIntake', 'preferredCityOrField']);
+  'qualificationLevel', 'targetIntake', 'preferredCityOrField',
+  // v179: read by name below
+  'country', 'office', 'contact_method', 'campaign']);
 const MAX_EXTRA_FIELDS = 12;
 
 /** Collapse whitespace and strip CR/LF.
@@ -120,7 +131,9 @@ function slug(text) {
  * KNOWN_COUNTRIES rather than used verbatim, so the value that reaches a mail
  * header is always one of thirteen fixed strings. */
 export function resolveCountry(destination, host) {
-  const env = slug(process.env.SITE_COUNTRY);
+  // This repository is the Canada site: without SITE_COUNTRY it is still Canada, whatever
+  // the visitor picked (an emirate such as "Dubai, UAE" must not file the lead under UAE).
+  const env = slug(process.env.SITE_COUNTRY || 'Canada');
   if (COUNTRY_ALIASES[env]) return COUNTRY_ALIASES[env];
 
   const dest = slug(destination);
@@ -162,7 +175,18 @@ export function parsePayload(raw) {
     if (value && extras.length < MAX_EXTRA_FIELDS) extras.push([clean(key, 60), value]);
   }
 
+  // The office comes from the page's region, never from the student's phone code.
+  const office = OFFICES[clean(data.office, 20)] ? clean(data.office, 20)
+    : (clean(data.region, 20) === 'UAE' ? 'Dubai' : 'Chennai');
+  const method = clean(data.contact_method, 20);
+  const campaign = clean(data.campaign, 900).split(' | ')
+    .filter((p) => /^(utm_[a-z]+|gclid|gbraid|wbraid|gad_[a-z]+)=/.test(p) && !p.includes('@')).join(' | ');
+
   return {
+    office,
+    method: CONTACT_METHODS.includes(method) ? method : 'No preference',
+    campaign,
+    submitted: new Date(),
     name: clean(data.name, FIELD_LIMITS.name),
     email: clean(data.email, FIELD_LIMITS.email),
     phone: clean(phone, FIELD_LIMITS.phone),
@@ -174,12 +198,22 @@ export function parsePayload(raw) {
   };
 }
 
+const isCallback = (f) => /^Callback request/i.test(f.destination);
+
+/** "30 Dec 2026, 10:15 pm Dubai time" — the server's clock, in the office's own time. */
+function submittedAt(f) {
+  const o = OFFICES[f.office];
+  return new Intl.DateTimeFormat('en-GB', { timeZone: o.timeZone, day: 'numeric', month: 'short',
+    year: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true }).format(f.submitted) + ' ' + o.zone;
+}
+
 /** Mirror of the client-side rules. The browser check is for UX; this one is the
  * check that actually counts, because a client can always be bypassed. */
 export function validate(f) {
   if (f.botcheck) return 'Rejected.';                 // honeypot
   if (f.name.length < 2) return 'Please enter your full name.';
-  if (!EMAIL_RE.test(f.email)) return 'Please enter a valid email address.';
+  // the callback form asks for a name and number only
+  if (f.email ? !EMAIL_RE.test(f.email) : !isCallback(f)) return 'Please enter a valid email address.';
   const digits = f.phone.replace(/\D/g, '');
   if (digits.length < 7 || digits.length > 15) {
     return 'Please enter a valid phone number (7-15 digits).';
@@ -195,17 +229,22 @@ function esc(text) {
 /** The Resend request body. Returns a plain object, ready to be JSON-encoded. */
 export function buildEmail(f, country) {
   const subject = country
-    ? `New Enquiry – ${country} Landing Page`
+    ? `[${f.office.toUpperCase()} OFFICE] New Enquiry – ${country} Landing Page`
     : 'New Enquiry – Tutee Connect Landing Page';
 
   const rows = [
+    ['Office to Respond', `${f.office.toUpperCase()} OFFICE`],
+    ['Destination', country || 'Canada'],
     ['Full Name', f.name],
     ['Phone Number', f.phone],
-    ['Email Address', f.email],
+    ['Email Address', f.email || 'Not given (callback request)'],
+    ['Contact By', f.method],
+    ['Submitted', submittedAt(f)],
     ['Enquiry Type / Country', f.destination],
   ];
   if (country) rows.push(['Landing Page', country]);
   if (f.page) rows.push(['Submitted From', f.page]);
+  if (f.campaign) rows.push(['Campaign', f.campaign]);
   rows.push(...f.extras);
   rows.push(['Source', f.from_name]);
 
@@ -296,7 +335,8 @@ async function storeInSupabase(f, country) {
     destination: f.destination,
     source: f.from_name,
     page: f.page || null,
-    extras: Object.fromEntries(f.extras),
+    extras: { ...Object.fromEntries(f.extras), office: f.office, contact_method: f.method,
+      campaign: f.campaign, submitted_at: f.submitted.toISOString() },
   };
 
   const res = await postJson(`${url}/rest/v1/leads`,
@@ -326,8 +366,7 @@ const SHEET_FIELD_RE = /^(State|Course|Call time|University|Intake|Level|Preferr
 
 export function sheetLead(f, country) {
   // v144: which version of the page the visitor saw (region.js fills the hidden field)
-  const reg = ((f.extras || []).find(([k]) => k === 'region') || [])[1] || '';
-  const region = /^(India|UAE)$/.test(reg) ? reg : '';
+  const { region } = OFFICES[f.office];
   const parts = String(f.destination || '').split(' · ').map((x) => x.trim()).filter(Boolean);
   const got = {}; const rest = [];
   for (const part of parts) {
@@ -342,21 +381,26 @@ export function sheetLead(f, country) {
   if (picked && /^(General enquiry|Intake plan|campus shortlist|Budget|Scholarships|studying in)/i.test(picked[1])) picked = null;
   const shortlist = got.university && !/^not decided$/i.test(got.university)
     ? got.university : (picked ? picked[1] : '');
-  const notes = [];
+  const time = got['call time'] || (callback ? 'Any time' : '');
+  const notes = [`${f.office.toUpperCase()} OFFICE to respond`, `Destination: ${country || 'Canada'}`,
+    `Contact by: ${f.method}`, `Submitted: ${submittedAt(f)}`];
+  if (!f.email) notes.push('No email given: the address in the Email column is our own inbox');
   if (interest && !/General enquiry/i.test(interest)) notes.push('Interested in: ' + interest);
   if (got.intake) notes.push('Intake: ' + got.intake);
   if (got.level) notes.push('Level: ' + got.level);
   if (got.preferred) notes.push('Preferred city/field: ' + got.preferred);
+  if (f.campaign) notes.push('Campaign: ' + f.campaign);
   return {
     country: country || 'Canada',
     name: f.name,
     phone: f.phone,
-    email: f.email,
+    // the leads script refuses a row without an email, so a callback carries our own inbox there
+    email: f.email || MAIL_TO,
     state: got.state || '',
     shortlist,
     course: got.course || '',
-    lead_source: (country || 'Canada') + ' Landing Page' + (region ? ' – ' + region : '') + (callback ? ' – Callback request' : ''),
-    call_time: got['call time'] || (callback ? 'Callback requested' : ''),
+    lead_source: `${f.office.toUpperCase()} OFFICE · ${country || 'Canada'} Landing Page – ${region}` + (callback ? ' – Callback request' : ''),
+    call_time: [time, f.method !== 'No preference' ? 'by ' + f.method : ''].filter(Boolean).join(' · '),
     destination: interest,
     message: notes.join(' · '),
     page: f.page,
@@ -451,10 +495,10 @@ export async function handle(rawBody, headers = {}) {
       + `verified From domain (lead=${leadId})`);
   }
 
-  console.log(`enquiry: country=${country || '-'} destination=${fields.destination} `
+  console.log(`enquiry: country=${country || '-'} office=${fields.office} destination=${fields.destination} `
     + `stored=${stored ? leadId : 'no'} emailed=${emailed ? (messageId || 'yes') : 'no'}`);
 
-  return { status: 200, payload: { success: true, message: OK_MESSAGE } };
+  return { status: 200, payload: { success: true, message: OK_MESSAGE, office: fields.office } };
 }
 
 /** What the public GET probe reports: only that the endpoint is alive. The

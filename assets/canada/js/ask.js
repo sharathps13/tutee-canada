@@ -147,7 +147,7 @@
           m.appendChild(r);
         }
         if (opts.cta) m.appendChild(el('div', 'cta',
-          '<a class="ask-cta" href="#counselling-form">Book free counselling</a><a class="ask-cta ghost" href="https://wa.me/917358364959" target="_blank" rel="noopener">WhatsApp a counsellor</a>'));
+          '<a class="ask-cta" href="#counselling-form">Book free counselling</a><a class="ask-cta ghost" data-wa="ask_tutee" href="' + window.TCOffice.waUrl() + '" target="_blank" rel="noopener">Message our ' + window.TCOffice.get().city + ' counsellor</a>'));
         scrollDown(); busy = false; refreshSuggestions();
       });
     }, reduce ? 0 : 520 + Math.min(opts.html.length, 400));

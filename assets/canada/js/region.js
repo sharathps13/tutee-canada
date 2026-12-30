@@ -1,32 +1,65 @@
-/* Regional version (v144): UAE visitors see the UAE version of the page, India and the rest of the
- * world see the India version.
+/* Region and office (v179). One setting decides everything a visitor sees and where their enquiry goes:
+ *   in → Chennai office, +91      ae → Dubai office, +971        (numbers and hours: contacts.js)
  *
  * How the region is decided, first match wins:
- *   1. address /ae (or /ae/)                       → UAE   (shareable UAE address, like the other country pages)
- *   2. ?region=ae | ?region=in                      → that region (testing)
- *   3. "See our UAE / India page" click this session → that region (sessionStorage tc-region-pick)
- *   4. Netlify geolocation from /api/geo            → AE = UAE, anything else = India
+ *   1. address /ae                                 → UAE
+ *   2. ?region=ae | ?region=in                     → that region (campaign links; any ad parameters may follow)
+ *   3. ad click (gclid, utm_…) without a region    → India: the Chennai campaign links to the plain address
+ *   4. "See our UAE / India page" click this session (sessionStorage tc-region-pick)
+ *   5. Netlify geolocation from /api/geo           → AE = UAE, anything else = India
  *      (arrives a moment after load; a UAE visitor on "/" gets the address switched to /ae)
- *   5. until /api/geo answers: last answer this browser saw (localStorage tc-region-geo),
- *      else time zone Asia/Dubai → UAE, else India.
- * The page marks <html data-region="in|ae">; CSS shows [data-only="in"] / [data-only="ae"] to match. */
+ *   6. until /api/geo answers: last answer this browser saw, else time zone Asia/Dubai → UAE, else India.
+ *
+ * The student's own phone country code never changes the office.
+ * Marks <html data-region="in|ae">; CSS shows [data-only="in"] / [data-only="ae"] to match.
+ *   a[data-wa="placement"]  WhatsApp link of the office, message filled in      a[data-call-main]  call link of the office
+ *   [data-office="city|phone|hours|callback-hours"]  text      select[data-slots]  callback slots of the office */
 (function () {
   'use strict';
-  var d = document.documentElement, path = location.pathname.replace(/\/+$/, '');
+  var d = document.documentElement, OFF = window.TC_CONTACTS.offices, path = location.pathname.replace(/\/+$/, '');
+  var KEYS = { ae: 'dubai', in: 'chennai' };
   function get(store, k) { try { return window[store].getItem(k); } catch (e) { return null; } }
   function put(store, k, v) { try { window[store].setItem(k, v); } catch (e) { /* storage off */ } }
-  var q = (location.search.match(/[?&]region=(ae|in)\b/) || [])[1];
-  var onAe = /\/ae$/.test(path);
+
+  /* ------------------------------------------------------------ campaign tags */
+  var TAGS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'utm_id', 'gclid', 'gbraid', 'wbraid', 'gad_source', 'gad_campaignid'];
+  var qs = new URLSearchParams(location.search), found = [];
+  TAGS.forEach(function (k) {
+    var v = (qs.get(k) || '').replace(/[^\w .,|:+~\-]/g, '').trim().slice(0, 160);
+    if (v && !/@|%40/i.test(qs.get(k))) found.push(k + '=' + v); // anything holding an email address is dropped
+  });
+  var campaign = found.join(' | ').slice(0, 900);
+  if (campaign) put('sessionStorage', 'tc-campaign', campaign); else campaign = get('sessionStorage', 'tc-campaign') || '';
+
+  /* ------------------------------------------------------------ region */
+  var q = (qs.get('region') || '').toLowerCase(); if (q !== 'ae' && q !== 'in') q = '';
+  var onAe = /^\/ae(\/|$)/.test(path);
+  var fromLink = onAe ? 'ae' : q || (found.length ? 'in' : '');
   var tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { /* old browser */ }
-  var fixed = onAe ? 'ae' : q || get('sessionStorage', 'tc-region-pick');
+  var fixed = fromLink || get('sessionStorage', 'tc-region-pick');
   var region = fixed || get('localStorage', 'tc-region-geo') || (tz === 'Asia/Dubai' ? 'ae' : 'in');
+  if (region !== 'ae') region = 'in';
   d.setAttribute('data-region', region);
   window.TC_REGION = region;
 
-  var NAP = {
-    in: { tel: '+917358364959', show: '+91 73583 64959' },
-    ae: { tel: '+971553799068', show: '+971 55 379 9068' }
-  };
+  function office() { return OFF[KEYS[region]]; }
+  function waUrl() {
+    var o = office();
+    return 'https://wa.me/' + o.whatsapp + '?text=' + encodeURIComponent('Hi Tutee Connect ' + o.city + ', I’m interested in studying in Canada. Could you help me check my options?');
+  }
+  function tel() { return 'tel:' + office().phone.replace(/[^+\d]/g, ''); }
+  function days() { var x = office().weeklyDayOff; return ', six days a week' + (x ? ', closed on ' + x : ''); }
+  function hours() { var o = office(); return o.hours + ' ' + o.zone + days(); }
+  function callbackHours() { var o = office(); return o.callbackHours + ' ' + o.zone + days(); }
+
+  /* ------------------------------------------------------------ measurement
+   * Clicks and successful forms are different events. Never put names, numbers or emails in here. */
+  function track(event, extra) {
+    var e = { event: event, office: office().city, destination: 'Canada' };
+    Object.keys(extra || {}).forEach(function (k) { e[k] = extra[k]; });
+    (window.dataLayer = window.dataLayer || []).push(e);
+  }
+
   var SITES = { // footer country pills: each country's own Tutee Connect page
     sg: 'https://sgtutee.netlify.app/', us: 'https://usatutee.netlify.app/', gb: 'https://uktutee.netlify.app/',
     au: 'https://australiatutee.netlify.app/', nz: 'https://nztutee.netlify.app/', ie: 'https://irelandtutee.netlify.app/',
@@ -34,27 +67,51 @@
     pl: 'https://polandtutee.netlify.app/', my: 'https://malaysiatutee.netlify.app/', ae: 'https://uaetutee.netlify.app/',
     mu: 'https://mauritiustutee.netlify.app/'
   };
+  function each(sel, fn) { [].forEach.call(document.querySelectorAll(sel), fn); }
+  var ours = false; // true while this script changes a phone code itself
+
+  function phoneDefault(s) {
+    if (s.getAttribute('data-touched')) return; // the student chose a code: keep it
+    var want = office().phoneCode;
+    if ([].some.call(s.options, function (o) { return o.value === want; })) { ours = true; s.value = want; s.dispatchEvent(new Event('change', { bubbles: true })); ours = false; }
+  }
+  function slots(s) {
+    var o = office(), old = s.value;
+    s.innerHTML = '<option value="">Any time</option>' + o.callbackSlots.map(function (t) { return '<option value="' + t + ' ' + o.zone + '">' + t + ' ' + o.zone + '</option>'; }).join('');
+    s.value = old; if (s.selectedIndex < 0) s.selectedIndex = 0;
+    s.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+  function wa(a) {
+    a.href = waUrl();
+    if (a.hasAttribute('aria-label')) a.setAttribute('aria-label', 'Message our ' + office().city + ' counsellor on WhatsApp');
+  }
 
   function apply(r) {
     region = r; window.TC_REGION = r; d.setAttribute('data-region', r);
-    var ae = r === 'ae';
-    // the main "Call" number follows the region (WhatsApp stays on the India number for both, like the UAE page)
-    [].forEach.call(document.querySelectorAll('[data-call-main]'), function (a) {
-      var n = NAP[r]; a.href = 'tel:' + n.tel; if (a.hasAttribute('data-call-text')) a.textContent = n.show;
-      if (a.hasAttribute('aria-label')) a.setAttribute('aria-label', 'Call ' + n.show);
+    var ae = r === 'ae', o = office();
+    each('a[data-wa]', wa);
+    each('a[data-call-main]', function (a) {
+      a.href = tel(); if (a.hasAttribute('data-call-text')) a.textContent = o.phone;
+      if (a.hasAttribute('aria-label')) a.setAttribute('aria-label', 'Call our ' + o.city + ' office, ' + o.phone);
+    });
+    each('[data-office]', function (n) {
+      var k = n.getAttribute('data-office');
+      n.textContent = k === 'hours' ? hours() : k === 'callback-hours' ? callbackHours() : o[k] || '';
     });
     // footer country pills: UAE visitors go to each country's /ae page (the UAE site itself has none)
-    [].forEach.call(document.querySelectorAll('[data-site]'), function (a) {
+    each('[data-site]', function (a) {
       var k = a.getAttribute('data-site'), u = SITES[k]; if (!u) return;
       a.href = ae && k !== 'ae' ? u + 'ae' : u;
     });
-    // lead forms: phone code, the region tag the sheet uses, and the state / emirate list order
-    [].forEach.call(document.querySelectorAll('form [name=country_code]'), function (s) {
-      if (s.getAttribute('data-touched')) return;
-      var want = ae ? '+971' : '+91';
-      if ([].some.call(s.options, function (o) { return o.value === want; })) { s.value = want; s.dispatchEvent(new Event('change', { bubbles: true })); }
+    // our own pages keep the region, so moving to the university explorer and back never changes the office
+    if (ae || fixed) each('a[href*="index.html"],a[href*="explore-universities.html"]', function (a) {
+      var m = a.getAttribute('href').match(/^(\.?\/?(?:ae\/)?(?:index|explore-universities)\.html)(?:\?[^#]*)?(#.*)?$/);
+      if (m) a.setAttribute('href', m[1] + '?region=' + r + (m[2] || ''));
     });
-    [].forEach.call(document.querySelectorAll('input[name=region]'), function (i) { i.value = ae ? 'UAE' : 'India'; });
+    // forms: phone code, callback slots, the tags the sheet uses, and the state / emirate list order
+    each('form [name=country_code]', phoneDefault);
+    each('select[data-slots]', slots);
+    each('input[name=region]', function (i) { i.value = o.leadRegion; });
     var st = document.getElementById('l-state');
     if (st) {
       var gIn = st.querySelector('optgroup[label=India]'), gAe = st.querySelector('optgroup[label=UAE]');
@@ -64,18 +121,55 @@
     }
   }
 
+  /* ------------------------------------------------------------ shared by both forms (royal.js, lux.js) */
+  window.TCOffice = {
+    get: office, waUrl: waUrl, track: track,
+    /** Fields every enquiry carries, whichever form it came from. */
+    lead: function () { var o = office(); return { country: 'Canada', office: o.city, region: o.leadRegion, campaign: campaign }; },
+    /** POST to /api/enquiry. Resolves only when the server confirms it saved or emailed the enquiry. */
+    send: function (data) {
+      var ctl = window.AbortController ? new AbortController() : null, t = ctl && setTimeout(function () { ctl.abort(); }, 30000);
+      return fetch('/api/enquiry', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data), signal: ctl ? ctl.signal : undefined })
+        .then(function (r) {
+          return r.json().catch(function () { return {}; }).then(function (res) {
+            if (r.ok && res && res.success === true) return res;
+            var e = new Error('refused'); e.say = r.status === 400 && res && res.message; throw e;
+          });
+        })
+        .then(function (res) { clearTimeout(t); return res; }, function (e) { clearTimeout(t); throw e; });
+    },
+    thanks: function (method, time) {
+      var o = office(), how = { 'Phone call': 'call you', WhatsApp: 'message you on WhatsApp', Email: 'email you' }[method] || 'contact you';
+      return 'Thank you — your Canada enquiry has reached our ' + o.city + ' team. A counsellor will ' + how + '.' +
+        (time ? ' You asked for ' + time + '.' : '') + ' ' + (method === 'Phone call' ? 'Calling hours: ' + callbackHours() : 'Contact hours: ' + hours()) + '.';
+    },
+    /** Error text plus the office's WhatsApp link; the form itself is left exactly as the student filled it in. */
+    failed: function (box, e) {
+      box.textContent = (e && e.say) || 'Sorry, your enquiry was not sent. Your details are still in the form, so you can try again, or ';
+      if (e && e.say) return;
+      var a = document.createElement('a'); a.setAttribute('data-wa', 'form_error'); a.target = '_blank'; a.rel = 'noopener'; a.style.cssText = 'color:inherit;font-weight:700;text-decoration:underline';
+      a.textContent = 'message our ' + office().city + ' counsellor on WhatsApp'; wa(a); box.appendChild(a); box.appendChild(document.createTextNode('.'));
+    }
+  };
+
   function ready(fn) { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fn); else fn(); }
   ready(function () {
     apply(region);
-    document.querySelectorAll('select[name=country_code]').forEach(function (s) {
-      s.addEventListener('change', function (e) { if (e.isTrusted) s.setAttribute('data-touched', '1'); });
+    document.addEventListener('change', function (e) { if (!ours && e.target.name === 'country_code') e.target.setAttribute('data-touched', '1'); }, true);
+    // a cleared form goes back to the office's phone code, not to +91
+    document.addEventListener('reset', function (e) {
+      var s = e.target.querySelector && e.target.querySelector('[name=country_code]');
+      if (s) setTimeout(function () { s.removeAttribute('data-touched'); phoneDefault(s); }, 0);
     });
-    // "See our UAE page" / "See our India page" in the footer
     document.addEventListener('click', function (e) {
-      var a = e.target.closest && e.target.closest('[data-region-go]'); if (!a) return;
-      var r = a.getAttribute('data-region-go'); put('sessionStorage', 'tc-region-pick', r);
-    });
-    if (onAe || q) return; // the address decides; no lookup needed
+      if (!e.target.closest) return;
+      var a = e.target.closest('a[data-wa]');
+      if (a) { wa(a); track('whatsapp_click', { placement: a.getAttribute('data-wa') }); return; }
+      if (e.target.closest('a[href^="tel:"]')) { track('phone_click'); return; }
+      var g = e.target.closest('[data-region-go]'); // "See our UAE page" / "See our India page" in the footer
+      if (g) put('sessionStorage', 'tc-region-pick', g.getAttribute('data-region-go'));
+    }, true);
+    if (fromLink) return; // the link decides; no lookup needed
     fetch('/api/geo', { headers: { accept: 'application/json' } })
       .then(function (res) { return res.ok ? res.json() : null; })
       .then(function (g) {
@@ -84,7 +178,7 @@
         put('localStorage', 'tc-region-geo', r);
         if (get('sessionStorage', 'tc-region-pick')) return; // the visitor chose a version this session
         if (r !== region) apply(r);
-        if (r === 'ae' && !/\/ae$/.test(location.pathname.replace(/\/+$/, ''))) history.replaceState(null, '', '/ae' + location.search + location.hash);
+        if (r === 'ae' && /^(\/index(\.html)?)?$/.test(path)) history.replaceState(null, '', '/ae' + location.search + location.hash);
       })
       .catch(function () { /* offline or local preview: keep the guess */ });
   });

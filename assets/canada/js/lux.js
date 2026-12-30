@@ -89,26 +89,32 @@
   /* ---------- callback band ---------- */
   var cb = $('[data-cb]');
   if (cb) (function () {
-    var nm = $('[name=name]', cb), em = $('[name=email]', cb), ph = $('[name=phone_number]', cb), cc = $('[name=country_code]', cb), msg = $('[data-cb-msg]', cb), btn = $('button[type=submit]', cb), label = btn.innerHTML;
-    var src = $('[data-lead-form] [name=country_code]'); function ccSet() { if (!cc) return; cc.value = (src && src.value) || '+91'; cc.dispatchEvent(new Event('change', { bubbles: true })); }
-    if (src && cc) { cc.innerHTML = src.innerHTML; setTimeout(ccSet, 0); }
+    var nm = $('[name=name]', cb), ph = $('[name=phone_number]', cb), cc = $('[name=country_code]', cb), msg = $('[data-cb-msg]', cb), btn = $('button[type=submit]', cb), label = btn.innerHTML, slot = $('[data-slots]', cb), OF = window.TCOffice;
+    var src = $('[data-lead-form] [name=country_code]'); if (src && cc) cc.innerHTML = src.innerHTML; // full list of codes; region.js sets the default
+    // opened at …#callback (from the university explorer): sections above settle after load, so line it up again
+    if (location.hash === '#callback') (function () {
+      var held = false, sec = document.getElementById('callback'); ['wheel', 'touchstart', 'keydown'].forEach(function (n) { addEventListener(n, function () { held = true; }, { passive: true, once: true }); });
+      var fix = function () { if (!held && Math.abs(sec.getBoundingClientRect().top - 60) > 60) sec.scrollIntoView({ behavior: 'instant', block: 'start' }); };
+      addEventListener('load', function () { [200, 700, 1500, 2600].forEach(function (ms) { setTimeout(fix, ms); }); });
+    })();
     function say(kind, t) { msg.className = 'cb-msg ' + kind; msg.textContent = t || ''; }
-    [nm, em, ph].forEach(function (f) { f.addEventListener('input', function () { f.classList.remove('bad'); }); });
+    [nm, ph].forEach(function (f) { f.addEventListener('input', function () { f.classList.remove('bad'); }); });
     cb.addEventListener('submit', function (e) {
       e.preventDefault(); say('', '');
-      var bad = null, digits = ph.value.replace(/\D/g, '');
+      var bad = null, digits = ph.value.replace(/\D/g, ''), code = cc ? cc.value : '';
+      // same lengths as the counselling form for the two office countries; others 7–15 digits
+      var okPhone = code === '+91' ? /^0?[6-9]\d{9}$/.test(digits) : code === '+971' ? /^0?5\d{8}$/.test(digits) : digits.length >= 7 && digits.length <= 15;
       if (nm.value.trim().length < 2) bad = bad || nm, nm.classList.add('bad');
-      if (digits.length < 7 || digits.length > 15) bad = bad || ph, ph.classList.add('bad');
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em.value.trim())) bad = bad || em, em.classList.add('bad');
-      if (bad) { say('err', bad === nm ? 'Please enter your full name.' : bad === ph ? 'Please enter a valid mobile number.' : 'Please enter a valid email address.'); bad.focus(); return; }
-      var dest = $('[data-dest-input]'), data = { name: nm.value.trim(), email: em.value.trim(), phone: (cc ? cc.value : '') + ' ' + ph.value.trim(), destination: 'Callback request — ' + (dest ? dest.value : 'Canada — General enquiry'), from_name: 'Tutee Connect Canada website', botcheck: $('[name=botcheck]', cb).value };
+      if (!okPhone) bad = bad || ph, ph.classList.add('bad');
+      if (bad) { say('err', bad === nm ? 'Please enter your full name.' : code === '+91' ? 'Please enter a 10-digit Indian mobile number, or change the country code.' : code === '+971' ? 'Please enter a 9-digit UAE mobile number (e.g. 50 123 4567), or change the country code.' : 'Please enter a valid mobile number.'); bad.focus(); return; }
+      var dest = $('[data-dest-input]'), time = slot ? slot.value : '';
+      var data = { name: nm.value.trim(), phone: code + ' ' + ph.value.trim(), destination: 'Callback request — ' + (dest ? dest.value : 'Canada — General enquiry') + (time ? ' · Call time: ' + time : ''), contact_method: 'Phone call', from_name: 'Tutee Connect Canada website', botcheck: $('[name=botcheck]', cb).value };
+      var extra = OF.lead(); Object.keys(extra).forEach(function (k) { data[k] = extra[k]; });
       try { data.page = location.host + location.pathname; } catch (x) { data.page = ''; }
-      data.region = window.TC_REGION === 'ae' ? 'UAE' : 'India';
       btn.disabled = true; btn.textContent = 'Sending…';
-      fetch('/api/enquiry', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data) })
-        .then(function (r) { return r.json().catch(function () { return { success: false }; }); })
-        .then(function (res) { if (res && res.success) { say('ok', 'Thank you — a counsellor will call you soon.'); cb.reset(); ccSet(); } else say('err', (res && res.message) || 'Something went wrong. Please try again, or WhatsApp us on +91 73583 64959.'); })
-        .catch(function () { say('err', 'Network error. Please check your connection, or WhatsApp us on +91 73583 64959.'); })
+      OF.send(data)
+        .then(function () { say('ok', OF.thanks('Phone call', time)); cb.reset(); OF.track('form_submit_success', { form: 'callback', contact_method: 'Phone call' }); })
+        .catch(function (er) { say('err', ''); OF.failed(msg, er); OF.track('form_submit_error', { form: 'callback' }); })
         .then(function () { btn.disabled = false; btn.innerHTML = label; });
     });
   })();

@@ -1043,14 +1043,15 @@
       var extra = $$('[data-x]', form).filter(function (s) { return s.value; }).map(function (s) { return s.getAttribute('data-x') + ': ' + s.value; });
       if (extra.length) data.destination = (data.destination + ' · ' + extra.join(' · ')).slice(0, 600);
       try { data.page = location.host + location.pathname; } catch (x) { data.page = ''; }
+      var OF = window.TCOffice, extraLead = OF.lead(); Object.keys(extraLead).forEach(function (k) { data[k] = extraLead[k]; });
+      var slot = $('[data-slots]', form), time = slot ? slot.value : '';
       btn.disabled = true; btn.textContent = 'Sending…';
-      fetch('/api/enquiry', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data) })
-        .then(function (r) { return r.json().catch(function () { return { success: false }; }); })
-        .then(function (res) {
-          if (res && res.success) { var d = $('[data-dest-input]', form).value; status('ok'); form.reset(); setDestination(d); }
-          else status('err', (res && res.message) || 'Something went wrong. Please try again, or WhatsApp us on +91 73583 64959.');
+      OF.send(data)
+        .then(function () {
+          var dv = $('[data-dest-input]', form).value; ok.textContent = OF.thanks(data.contact_method, time); status('ok'); form.reset(); setDestination(dv);
+          OF.track('form_submit_success', { form: 'counselling', contact_method: data.contact_method || 'No preference' });
         })
-        .catch(function () { status('err', 'Network error. Please check your connection, or WhatsApp us on +91 73583 64959.'); })
+        .catch(function (e) { status('err'); OF.failed(err, e); OF.track('form_submit_error', { form: 'counselling' }); })
         .then(function () { btn.disabled = false; btn.innerHTML = label; });
     });
   });

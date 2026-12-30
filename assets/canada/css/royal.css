@@ -5312,3 +5312,53 @@ html.at-footer .tai:not(.open){opacity:1}
 /* very short phones: let this section be a little taller than the screen instead of hiding the story */
 @media (max-width:760px) and (max-height:600px){html.m145 #testimonials.m-rvB>.wrap{height:auto!important}html.m145 #testimonials.m-rvB .fb-gate{flex:none;height:300px}}
 @media (max-width:365px) and (min-width:351px){.m-rvB .fb-c b{width:12px;font-size:11px}.m-rvB .fb-row .fb-c:nth-of-type(2){left:46px}}
+
+/* ===== v179 — Contact first: message the office on WhatsApp, or a short callback (PC and phones) ===== */
+.wa-ic{width:20px;height:20px;flex:none;display:block}
+.wa-main .cta2-ar{background:#1f9d5b!important;color:#fff!important}
+.wa-main:hover .cta2-ar{transform:scale(1.06)}
+.hx-call{display:inline-flex;align-items:center;justify-content:center;height:54px;padding:0 26px;border-radius:999px;box-shadow:inset 0 0 0 1.5px rgba(13,26,51,.32);font:700 12px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--ink);text-decoration:none;transition:background .25s,color .25s}
+.hx-call:hover,.hx-call:focus-visible{background:#0d1a33;color:#fff}
+.hx-offer{flex-basis:100%;margin:0;max-width:52ch;font-size:13.5px;line-height:1.5;color:var(--muted)}
+.cb .cb-h{margin:14px 0 0;font-size:14px;line-height:1.5;color:#f6f0e4}
+.cb .cb-h b{color:var(--gold-l);font-weight:600}
+.cb-wa{display:inline-flex;align-items:center;gap:9px;margin-top:14px;min-height:44px;color:#fff;font:600 14.5px var(--sans);text-decoration:underline;text-decoration-color:rgba(95,224,162,.6);text-underline-offset:4px}
+.cb-wa .wa-ic{color:#5fe0a2}
+.cb-msg a{color:inherit}
+.ct-msg{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:28px}
+.ct-wa{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:0 26px;border-radius:999px;background:#17804a;color:#fff!important;font:700 15px var(--sans);text-decoration:none;transition:background .25s,transform .25s}
+.ct-wa:hover,.ct-wa:focus-visible{background:#126a3d}
+.ct-wa:active{transform:scale(.98)}
+.ct-call{display:inline-flex;align-items:center;min-height:54px;padding:0 24px;border-radius:999px;box-shadow:inset 0 0 0 1.5px rgba(214,232,241,.38);color:#fff!important;font:600 15px var(--sans);text-decoration:none;transition:background .25s}
+.ct-call:hover,.ct-call:focus-visible{background:rgba(255,255,255,.1)}
+.ct-msg p{flex-basis:100%;margin:2px 0 0;max-width:54ch;font-size:14px;line-height:1.55;color:var(--silver)}
+.ct-msg+.contact-lines{margin-top:24px}
+.cl-o{opacity:.8}
+.hx-call:focus-visible,.ct-wa:focus-visible,.ct-call:focus-visible,.cb-wa:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+#callback{scroll-margin-top:84px}
+@media (max-width:760px){
+  html.m145 #top.m-hxB .hx-ctas .hx-call{order:2;height:46px;width:100%;box-sizing:border-box;color:#fff;box-shadow:inset 0 0 0 1.5px rgba(214,232,241,.4);font-size:12px}
+  html.m145 #top.m-hxB .hx-ctas .qz-open{display:none!important} /* "Find my path" stays in the bottom bar */
+  html.m145 #top.m-hxB .hx-offer{order:3;font-size:12px;line-height:1.4;color:rgba(228,236,246,.82);max-width:none}
+  html.m145 .cb .cb-h{margin-top:8px;font-size:13px}
+  html.m145 .cb .cb-wa{margin-top:2px;font-size:14px}
+  html.m145 #callback{scroll-margin-top:0}
+  #contact.m-ctA .ct-msg{margin-top:clamp(8px,1.4vh,12px)}
+  #contact.m-ctA .ct-wa{width:100%;min-height:46px;box-sizing:border-box;font-size:14.5px}
+  #contact.m-ctA .ct-call,#contact.m-ctA .ct-msg p{display:none}
+}
+@media(min-width:761px){.jc-form .ph{grid-template-columns:112px minmax(0,1fr)!important}.jc-form .ph .ux-sel{width:112px!important;min-width:112px!important;flex:none}.jc-form .ph .ux-btn{padding-left:8px!important;padding-right:6px!important;font-size:13.5px!important}.hx-ctas{gap:14px 22px}}
+@media(min-width:1000px) and (max-height:820px){
+  .hx-ctas{gap:10px 18px}.hx-ctas .btn-hero{min-height:52px}.hx-call{height:46px}
+  .hx-copy .hx-sub{font-size:14.5px!important;line-height:1.5!important;margin-top:12px!important;margin-bottom:14px!important}
+}
+@media (max-width:760px){
+  html.m145 #top.m-hxB .hx-ctas .btn-hero .cta2-roll{font-size:12px!important;letter-spacing:.05em!important;white-space:nowrap}
+  #contact.m-ctA .ct-wa{white-space:nowrap;padding:0 14px}
+  /* form open: the card takes the space of the message block (WhatsApp stays in the round button) */
+  #contact.m-ctA:has(.jc-form.open) .ct-msg,#contact.m-ctA:has(.jc-form.open) .lede{display:none!important}
+}
+@media (max-width:760px) and (max-height:700px){#contact.m-ctA:has(.jc-form.open) .m-cpills{display:none!important}}
+@media (max-width:374px){html.m145 #top.m-hxB .hx-ctas .btn-hero .cta2-roll{font-size:11px!important;letter-spacing:.03em!important}#contact.m-ctA .ct-wa{font-size:13.5px}}
+@media (max-width:760px){html.m145 #top.m-hxB .hx-ctas .wa-main .cta2-ar{margin-right:0!important}}
+@media (max-width:340px){html.m145 #top.m-hxB .hx-ctas .btn-hero .cta2-roll{font-size:10px!important;letter-spacing:.01em!important}html.m145 #top.m-hxB .hx-ctas>*{min-width:0;max-width:100%}}
