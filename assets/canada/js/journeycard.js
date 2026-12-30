@@ -1,5 +1,5 @@
 /* Counselling form styled as a Tutee Connect "journey card" (not a government ID).
- * Live initials, card number and a machine-readable-style strip that echo the inputs. */
+ * A machine-readable-style strip echoes what is typed (the picture with initials was removed in v186). */
 (function () {
   'use strict';
   var form = document.querySelector('[data-jc]');
@@ -11,12 +11,9 @@
 
   function clean(t) { return String(t || '').toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Z ]/g, '').trim(); }
   function fill(t, len) { t = t.slice(0, len); while (t.length < len) t += '<'; return t; }
-  function hash(t) { var h = 7; for (var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) % 9000; return 1000 + h; }
 
   function update() {
     var n = clean(name.value), parts = n.split(/\s+/).filter(Boolean);
-    form.querySelector('[data-jc-ini]').textContent = parts.length ? (parts[0][0] + (parts.length > 1 ? parts[parts.length - 1][0] : '')) : '?';
-    form.querySelector('[data-jc-no]').textContent = 'TC-' + (n ? hash(n) : '0000');
     var surname = parts.length > 1 ? parts[parts.length - 1] : (parts[0] || 'YOUR');
     var given = parts.length > 1 ? parts.slice(0, -1).join('<') : (parts.length ? '' : 'NAME');
     form.querySelector('[data-jc-m1]').textContent = fill('TC<CAN<<' + surname + '<<' + given, 36);

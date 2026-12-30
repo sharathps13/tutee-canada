@@ -51,7 +51,7 @@ const OFFICES = {
   Chennai: { region: 'India', timeZone: 'Asia/Kolkata', zone: 'India time' },
   Dubai: { region: 'UAE', timeZone: 'Asia/Dubai', zone: 'Dubai time' },
 };
-const CONTACT_METHODS = ['WhatsApp', 'Phone call', 'Email'];
+const CONTACT_METHODS = ['WhatsApp', 'Botim', 'Phone call', 'Email'];
 
 const RESEND_ENDPOINT = 'https://api.resend.com/emails';
 const DEFAULT_FROM = 'Tutee Connect Website <enquiries@tuteeconnect.com>';

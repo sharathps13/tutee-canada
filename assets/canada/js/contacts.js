@@ -23,6 +23,7 @@ window.TC_CONTACTS = {
       city: 'Dubai', region: 'ae', leadRegion: 'UAE',
       phone: '+971 50 208 8099', whatsapp: '971502088099', phoneCode: '+971',
       hours: '8:30 AM–5:30 PM', zone: 'Dubai time', weeklyDayOff: '',
+      botim: '+971 50 208 8099', // Botim button (botim.js); remove this line to hide it
       callbackHours: '9 AM–5:30 PM', callbackSlots: ['9 AM–12 PM', '12 PM–3 PM', '3 PM–5:30 PM'] // UAE calls: never before 9 AM
     }
   }

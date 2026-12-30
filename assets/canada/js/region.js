@@ -105,12 +105,13 @@
     });
     // our own pages keep the region, so moving to the university explorer and back never changes the office
     if (ae || fixed) each('a[href*="index.html"],a[href*="explore-universities.html"]', function (a) {
-      var m = a.getAttribute('href').match(/^(\.?\/?(?:ae\/)?(?:index|explore-universities)\.html)(?:\?[^#]*)?(#.*)?$/);
+      var m = a.getAttribute('href').match(/^((?:https:\/\/canadatutee\.netlify\.app)?\.?\/?(?:ae\/)?(?:index|explore-universities)\.html)(?:\?[^#]*)?(#.*)?$/);
       if (m) a.setAttribute('href', m[1] + '?region=' + r + (m[2] || ''));
     });
     // forms: phone code, callback slots, the tags the sheet uses, and the state / emirate list order
     each('form [name=country_code]', phoneDefault);
     each('select[data-slots]', slots);
+    each('form[data-lead-form]', reach);
     each('input[name=region]', function (i) { i.value = o.leadRegion; });
     var st = document.getElementById('l-state');
     if (st) {
@@ -119,6 +120,16 @@
       var first = st.options[0]; if (first && !first.value) first.textContent = ae ? 'Your emirate' : 'Your state';
       var lab = document.querySelector('label[for=l-state]'); if (lab) lab.textContent = ae ? 'Emirate' : 'State';
     }
+  }
+
+  /* "How should our counsellor reach you?" — the call time is asked only for a direct call; Botim is a UAE choice */
+  function reach(form) {
+    var box = form.querySelector('[data-reach]'); if (!box) return;
+    var c = box.querySelector('input:checked');
+    if (c && c.value === 'Botim' && region !== 'ae') { c.checked = false; c = null; }
+    var call = !!c && c.value === 'Phone call', t = form.querySelector('[data-reach-time]'), u = form.querySelector('[data-reach-uni]'), s = t && t.querySelector('select');
+    if (t) t.hidden = !call; if (u) u.classList.toggle('wide', !call); // time and university share one row, so the card keeps its height
+    if (!call && s && s.value) { s.value = ''; s.dispatchEvent(new Event('change', { bubbles: true })); }
   }
 
   /* ------------------------------------------------------------ shared by both forms (royal.js, lux.js) */
@@ -139,7 +150,7 @@
         .then(function (res) { clearTimeout(t); return res; }, function (e) { clearTimeout(t); throw e; });
     },
     thanks: function (method, time) {
-      var o = office(), how = { 'Phone call': 'call you', WhatsApp: 'message you on WhatsApp', Email: 'email you' }[method] || 'contact you';
+      var o = office(), how = { 'Phone call': 'call you', WhatsApp: 'message you on WhatsApp', Botim: 'message you on Botim', Email: 'email you' }[method] || 'contact you';
       return 'Thank you — your Canada enquiry has reached our ' + o.city + ' team. A counsellor will ' + how + '.' +
         (time ? ' You asked for ' + time + '.' : '') + ' ' + (method === 'Phone call' ? 'Calling hours: ' + callbackHours() : 'Contact hours: ' + hours()) + '.';
     },
@@ -155,11 +166,14 @@
   function ready(fn) { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fn); else fn(); }
   ready(function () {
     apply(region);
-    document.addEventListener('change', function (e) { if (!ours && e.target.name === 'country_code') e.target.setAttribute('data-touched', '1'); }, true);
+    document.addEventListener('change', function (e) {
+      if (!ours && e.target.name === 'country_code') e.target.setAttribute('data-touched', '1');
+      if (e.target.name === 'contact_method' && e.target.form) reach(e.target.form);
+    }, true);
     // a cleared form goes back to the office's phone code, not to +91
     document.addEventListener('reset', function (e) {
       var s = e.target.querySelector && e.target.querySelector('[name=country_code]');
-      if (s) setTimeout(function () { s.removeAttribute('data-touched'); phoneDefault(s); }, 0);
+      if (s) setTimeout(function () { s.removeAttribute('data-touched'); phoneDefault(s); reach(e.target); }, 0);
     });
     document.addEventListener('click', function (e) {
       if (!e.target.closest) return;
@@ -167,7 +181,10 @@
       if (a) { wa(a); track('whatsapp_click', { placement: a.getAttribute('data-wa') }); return; }
       if (e.target.closest('a[href^="tel:"]')) { track('phone_click'); return; }
       var g = e.target.closest('[data-region-go]'); // "See our UAE page" / "See our India page" in the footer
-      if (g) put('sessionStorage', 'tc-region-pick', g.getAttribute('data-region-go'));
+      if (!g) return;
+      var to = g.getAttribute('data-region-go'); put('sessionStorage', 'tc-region-pick', to);
+      // page opened as a file on a computer (preview): there is no /ae address, so switch the version in place
+      if (location.protocol === 'file:') { e.preventDefault(); fixed = to; apply(to); window.scrollTo(0, 0); }
     }, true);
     if (fromLink) return; // the link decides; no lookup needed
     fetch('/api/geo', { headers: { accept: 'application/json' } })
