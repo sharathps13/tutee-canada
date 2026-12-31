@@ -5440,8 +5440,7 @@ html.btc-lock{overflow:hidden!important}
 .wa{transition:transform .35s cubic-bezier(.3,1.5,.5,1),box-shadow .35s,opacity .3s}
 .wa svg{animation:btmHi 9s 9.5s ease-in-out infinite}
 .wa::before{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid #1faa59;animation:btmPulse 2.6s 1.3s ease-out infinite backwards;pointer-events:none}
-.wa::after{content:"Message our Chennai counsellor";position:absolute;right:68px;top:50%;white-space:nowrap;padding:9px 14px;border-radius:12px;background:#fff;color:#0f172a;font:600 13px var(--sans);box-shadow:0 12px 28px -12px rgba(13,26,51,.5);opacity:0;transform:translate(8px,-50%);transition:opacity .25s,transform .25s;pointer-events:none}
-html[data-region="ae"] .wa::after{content:"Message our Dubai counsellor"}
+.wa::after{content:"Message our expert counsellor";position:absolute;right:68px;top:50%;white-space:nowrap;padding:9px 14px;border-radius:12px;background:#fff;color:#0f172a;font:600 13px var(--sans);box-shadow:0 12px 28px -12px rgba(13,26,51,.5);opacity:0;transform:translate(8px,-50%);transition:opacity .25s,transform .25s;pointer-events:none}
 .wa:hover{transform:scale(1.12);box-shadow:0 18px 34px -10px rgba(29,138,92,.85)}
 .wa:hover svg{animation:btmWig .55s ease-in-out}
 .wa:hover::after,.wa:focus-visible::after{opacity:1;transform:translate(0,-50%)}
@@ -5539,3 +5538,7 @@ html[data-region="ae"] .wa::after{content:"Message our Dubai counsellor"}
 }
 @media (prefers-reduced-motion:reduce){.hxp>img,.hxp-c.on,.hxp-ar{transition:none!important}}
 @media (min-width:1000px){html.at-hxp .cpill{opacity:0!important;visibility:hidden!important;pointer-events:none!important}}
+
+/* ===== v188 — Journey ring: number and stage name centred as one group; full-height digits that never touch the name ===== */
+.jr-dial b{inset:auto 0 auto 0;top:64px;display:block;height:58px;text-align:center;font-size:70px;line-height:58px;font-variant-numeric:lining-nums;font-feature-settings:"lnum" 1}
+.jr-dial span{bottom:auto;top:137px;padding-left:.2em;line-height:14px;font-weight:600}

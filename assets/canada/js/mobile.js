@@ -533,7 +533,7 @@
     var rfoot = $('.pc-foot', rsec), gl = $('.fb-foot a', rsec), rgate = $('[data-fb-gate]', rfb), rrows = $$('.fb-row', rfb);
     var rclock = $('[data-fb-clock]', rfb);
     rclock.parentNode.insertBefore(el('span', 'm-rtop', '<i aria-hidden="true">★</i> <b>4.8</b> <span>on Google (99)</span>'), rclock);
-    if (rfoot) rfoot.firstChild.textContent = 'Saigayathri’s review is from Google (shortened); the others were shared directly with us. Portraits are illustrations. Experiences vary; institutions and governments decide.';
+    if (rfoot) rfoot.firstChild.textContent = 'Google reviews are shortened; the others were shared directly with us. Portraits are illustrations. Experiences vary; institutions and governments decide.';
     if (rfoot && gl) { var ga = gl.cloneNode(true); ga.removeAttribute('style'); ga.textContent = 'Read our Google reviews ↗'; rfoot.appendChild(d.createTextNode(' ')); rfoot.appendChild(ga); }
     // one text size for all seven stories: the largest at which the longest still fits the card (then it scrolls)
     var rq = $('[data-fb-q]', rfb), rfit = function () {

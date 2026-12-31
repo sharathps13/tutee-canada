@@ -83,7 +83,7 @@
   }
   function wa(a) {
     a.href = waUrl();
-    if (a.hasAttribute('aria-label')) a.setAttribute('aria-label', 'Message our ' + office().city + ' counsellor on WhatsApp');
+    if (a.hasAttribute('aria-label')) a.setAttribute('aria-label', 'Message our expert counsellor on WhatsApp');
   }
 
   function apply(r) {
@@ -159,7 +159,7 @@
       box.textContent = (e && e.say) || 'Sorry, your enquiry was not sent. Your details are still in the form, so you can try again, or ';
       if (e && e.say) return;
       var a = document.createElement('a'); a.setAttribute('data-wa', 'form_error'); a.target = '_blank'; a.rel = 'noopener'; a.style.cssText = 'color:inherit;font-weight:700;text-decoration:underline';
-      a.textContent = 'message our ' + office().city + ' counsellor on WhatsApp'; wa(a); box.appendChild(a); box.appendChild(document.createTextNode('.'));
+      a.textContent = 'message our expert counsellor on WhatsApp'; wa(a); box.appendChild(a); box.appendChild(document.createTextNode('.'));
     }
   };
 
