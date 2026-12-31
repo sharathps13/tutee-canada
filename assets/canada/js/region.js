@@ -2,12 +2,13 @@
  *   in → Chennai office, +91      ae → Dubai office, +971        (numbers and hours: contacts.js)
  *
  * How the region is decided, first match wins:
- *   1. address /ae                                 → UAE
- *   2. ?region=ae | ?region=in                     → that region (campaign links; any ad parameters may follow)
- *   3. ad click (gclid, utm_…) without a region    → India: the Chennai campaign links to the plain address
+ *   1. address /in or /uae (v193)                  → that office. Netlify sends "/" there by country (_redirects):
+ *                                                    UAE visitors → /uae, everyone else → /in, ad tags kept
+ *   2. ?region=ae | ?region=in                     → that region (on /in or /uae it opens the other page)
+ * The rest only matters on pages without a region in the address (university explorer, preview files):
+ *   3. ad click (gclid, utm_…) without a region    → India
  *   4. "See our UAE / India page" click this session (sessionStorage tc-region-pick)
  *   5. Netlify geolocation from /api/geo           → AE = UAE, anything else = India
- *      (arrives a moment after load; a UAE visitor on "/" gets the address switched to /ae)
  *   6. until /api/geo answers: last answer this browser saw, else time zone Asia/Dubai → UAE, else India.
  *
  * The student's own phone country code never changes the office.
@@ -33,8 +34,13 @@
 
   /* ------------------------------------------------------------ region */
   var q = (qs.get('region') || '').toLowerCase(); if (q !== 'ae' && q !== 'in') q = '';
-  var onAe = /^\/ae(\/|$)/.test(path);
-  var fromLink = onAe ? 'ae' : q || (found.length ? 'in' : '');
+  var web = /^http/.test(location.protocol), HOME = { in: '/in', ae: '/uae' };
+  var at = /^\/(uae|ae)(\/|$)|\/canada-uae(\.html)?$/.test(path) ? 'ae' : /^\/in(\/|$)|\/canada-india(\.html)?$/.test(path) ? 'in' : '';
+  if (web && at && q && q !== at) { // e.g. /in?region=ae: open the UAE page, keep every other parameter
+    qs.delete('region'); at = q;
+    location.replace(HOME[q] + (String(qs) ? '?' + qs : '') + location.hash);
+  }
+  var fromLink = at || q || (found.length ? 'in' : '');
   var tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { /* old browser */ }
   var fixed = fromLink || get('sessionStorage', 'tc-region-pick');
   var region = fixed || get('localStorage', 'tc-region-geo') || (tz === 'Asia/Dubai' ? 'ae' : 'in');
@@ -60,13 +66,14 @@
     (window.dataLayer = window.dataLayer || []).push(e);
   }
 
-  var SITES = { // footer country pills: each country's own Tutee Connect page
-    sg: 'https://sgtutee.netlify.app/', us: 'https://usatutee.netlify.app/', gb: 'https://uktutee.netlify.app/',
-    au: 'https://australiatutee.netlify.app/', nz: 'https://nztutee.netlify.app/', ie: 'https://irelandtutee.netlify.app/',
-    de: 'https://tuteegermany.netlify.app/', fr: 'https://francetutee.netlify.app/', fi: 'https://finlandtutee.netlify.app/',
-    pl: 'https://polandtutee.netlify.app/', my: 'https://malaysiatutee.netlify.app/', ae: 'https://uaetutee.netlify.app/',
-    mu: 'https://mauritiustutee.netlify.app/'
+  var SITES = { // footer country pills: [India page, UAE page] of each country, checked live 31 Dec 2026
+    sg: ['https://sgtutee.netlify.app/', 'uae'], us: ['https://usatutee.netlify.app/', 'ae'], nz: ['https://nztutee.netlify.app/', 'uae'],
+    ie: ['https://irelandtutee.netlify.app/', 'uae'], de: ['https://tuteegermany.netlify.app/', 'uae'], fr: ['https://francetutee.netlify.app/', 'uae'],
+    fi: ['https://finlandtutee.netlify.app/', 'uae'], pl: ['https://polandtutee.netlify.app/', 'uae'],
+    au: ['https://australiatutee.netlify.app/', ''], my: ['https://malaysiatutee.netlify.app/', ''], mu: ['https://mauritiustutee.netlify.app/', ''], // no UAE page yet
+    ae: ['https://uaetutee.netlify.app/', '']
   };
+  function site(k, ae) { return k === 'gb' ? 'https://uk.tuteeconnect.com/' + (ae ? 'uae' : 'in') : SITES[k] && SITES[k][0] + (ae ? SITES[k][1] : ''); }
   function each(sel, fn) { [].forEach.call(document.querySelectorAll(sel), fn); }
   var ours = false; // true while this script changes a phone code itself
 
@@ -98,15 +105,15 @@
       var k = n.getAttribute('data-office');
       n.textContent = k === 'hours' ? hours() : k === 'callback-hours' ? callbackHours() : o[k] || '';
     });
-    // footer country pills: UAE visitors go to each country's /ae page (the UAE site itself has none)
-    each('[data-site]', function (a) {
-      var k = a.getAttribute('data-site'), u = SITES[k]; if (!u) return;
-      a.href = ae && k !== 'ae' ? u + 'ae' : u;
-    });
+    each('[data-site]', function (a) { var u = site(a.getAttribute('data-site'), ae); if (u) a.href = u; });
     // our own pages keep the region, so moving to the university explorer and back never changes the office
-    if (ae || fixed) each('a[href*="index.html"],a[href*="explore-universities.html"]', function (a) {
-      var m = a.getAttribute('href').match(/^((?:https:\/\/canadatutee\.netlify\.app)?\.?\/?(?:ae\/)?(?:index|explore-universities)\.html)(?:\?[^#]*)?(#.*)?$/);
-      if (m) a.setAttribute('href', m[1] + '?region=' + r + (m[2] || ''));
+    if (web) each('a[href*="index.html"]', function (a) { // explorer → /in or /uae
+      var m = a.getAttribute('href').match(/^\.?\/?index\.html(#.*)?$/); if (m) { a.setAttribute('data-home', m[1] || ''); }
+    });
+    if (web) each('a[data-home]', function (a) { a.setAttribute('href', HOME[r] + a.getAttribute('data-home')); });
+    if (ae || fixed) each('a[href*="explore-universities.html"]', function (a) {
+      var m = a.getAttribute('href').match(/^((?:https:\/\/canadatutee\.netlify\.app)?\.?\/?explore-universities\.html)(?:\?[^#]*)?(#.*)?$/);
+      if (m) a.setAttribute('href', (web ? '/explore-universities.html' : m[1]) + '?region=' + r + (m[2] || ''));
     });
     // forms: phone code, callback slots, the tags the sheet uses, and the state / emirate list order
     each('form [name=country_code]', phoneDefault);
@@ -183,7 +190,7 @@
       var g = e.target.closest('[data-region-go]'); // "See our UAE page" / "See our India page" in the footer
       if (!g) return;
       var to = g.getAttribute('data-region-go'); put('sessionStorage', 'tc-region-pick', to);
-      // page opened as a file on a computer (preview): there is no /ae address, so switch the version in place
+      // page opened as a file on a computer (preview): there is no /uae address, so switch the version in place
       if (location.protocol === 'file:') { e.preventDefault(); fixed = to; apply(to); window.scrollTo(0, 0); }
     }, true);
     if (fromLink) return; // the link decides; no lookup needed
@@ -195,7 +202,6 @@
         put('localStorage', 'tc-region-geo', r);
         if (get('sessionStorage', 'tc-region-pick')) return; // the visitor chose a version this session
         if (r !== region) apply(r);
-        if (r === 'ae' && /^(\/index(\.html)?)?$/.test(path)) history.replaceState(null, '', '/ae' + location.search + location.hash);
       })
       .catch(function () { /* offline or local preview: keep the guess */ });
   });

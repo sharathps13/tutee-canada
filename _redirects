@@ -1,0 +1,23 @@
+# Country routing, same pattern as the UK page (31 Dec 2026).
+#   India and the rest of the world → /in      UAE → /uae
+# Ad tags (gclid, utm_…) are carried over automatically. netlify.toml holds the headers and the other rules.
+/                             /uae                                   302!  Country=ae
+/                             /in                                    302!
+/index.html                   /uae                                   302!  Country=ae
+/index.html                   /in                                    302!
+
+# Older addresses
+/india                        /in                                    301!
+/india/index.html             /in                                    301!
+/ae                           /uae                                   301!
+/ae/explore-universities.html /explore-universities.html?region=ae   301!
+
+# The two pages (no .html in the address)
+/in                           /canada-india.html                     200!
+/uae                          /canada-uae.html                       200!
+
+# "/in/" and "/uae/" with a slash at the end: images, styles and the explorer still load
+/in/assets/*                  /assets/:splat                         200
+/uae/assets/*                 /assets/:splat                         200
+/in/explore-universities.html /explore-universities.html?region=in   301
+/uae/explore-universities.html /explore-universities.html?region=ae  301

@@ -99,24 +99,9 @@
   [headers.values]
     Cache-Control = "no-store"
 
-# ---------------------------------------------------------- UAE version (v144)
-# /ae serves the same page; assets/canada/js/region.js switches it to the UAE version.
-[[redirects]]
-  from = "/ae/assets/*"
-  to = "/assets/:splat"
-  status = 200
-[[redirects]]
-  from = "/ae/explore-universities.html"
-  to = "/explore-universities.html"
-  status = 200
-[[redirects]]
-  from = "/ae"
-  to = "/index.html"
-  status = 200
-[[redirects]]
-  from = "/ae/"
-  to = "/index.html"
-  status = 200
+# ---------------------------------------------------------- country routing (v193)
+# /in and /uae are in the _redirects file (Netlify reads that file before the rules below).
+# canada-india.html and canada-uae.html are made from index.html: node netlify/make-pages.mjs
 
 # ---------------------------------------------------------- internal files (404)
 # publish = "." serves every tracked file. These paths are working files, not pages: docs,

@@ -1,11 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://canadatutee.netlify.app/</loc>
-    <lastmod>2026-11-28</lastmod>
+    <loc>https://canadatutee.netlify.app/in</loc>
+    <lastmod>2026-12-31</lastmod>
+  </url>
+  <url>
+    <loc>https://canadatutee.netlify.app/uae</loc>
+    <lastmod>2026-12-31</lastmod>
   </url>
   <url>
     <loc>https://canadatutee.netlify.app/explore-universities</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-31</lastmod>
   </url>
 </urlset>
